@@ -100,7 +100,14 @@ export async function sendOtp(phone: string): Promise<OtpSendResult> {
   if (!smsConfigured && !DEMO_MODE) {
     return { ok: false, error: t.errors.smsOff };
   }
-  await sendSms(phone, t.sms.code(code, OTP_MINUTES));
+  try {
+    await sendSms(phone, t.sms.code(code, OTP_MINUTES));
+  } catch (e) {
+    // Don't crash the page, and drop the saved code so the person can retry right away.
+    console.error(e);
+    await store.deleteOtp(phone);
+    return { ok: false, error: t.errors.smsFailed };
+  }
   // In demo mode there is no real SMS, so the code is shown on screen instead.
   return smsConfigured ? { ok: true } : { ok: true, demoCode: code };
 }
