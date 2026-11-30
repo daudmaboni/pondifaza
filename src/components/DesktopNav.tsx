@@ -25,6 +25,7 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
               <Link
                 key={href}
                 href={href}
+                prefetch
                 aria-current={on ? "page" : undefined}
                 className={`press flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors ${
                   on ? "bg-white/10 text-white" : "text-on-field-2 hover:bg-white/5 hover:text-white"

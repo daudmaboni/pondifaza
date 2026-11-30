@@ -30,6 +30,7 @@ export function BottomNav() {
             <Link
               key={href}
               href={href}
+              prefetch
               aria-current={on ? "page" : undefined}
               className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${
                 on ? "bg-white/80 text-accent shadow-[inset_0_1px_0_#fff,0_2px_8px_-2px_rgba(13,24,19,0.18)]" : "text-ink-2"
