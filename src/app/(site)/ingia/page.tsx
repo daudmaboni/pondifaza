@@ -26,6 +26,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <p className="text-center text-[13px] text-muted">
           Huna akaunti? <Link href={`/jisajili?next=${encodeURIComponent(next)}`} className="tap font-extrabold text-pitch">Jisajili bure</Link>
         </p>
+        <p className="text-center text-[12px] text-muted">
+          <Link href="/ingia/admin" className="tap font-semibold underline">Ingia kama admin</Link>
+        </p>
       </main>
     </>
   );

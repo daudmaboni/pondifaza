@@ -14,7 +14,7 @@ npm run dev            # http://localhost:3000
 With no keys in `.env.local` the app runs in **demo mode**: 30 days of sample slips, sample fixtures, and SMS codes shown on screen instead of sent. Data resets on restart.
 
 - Customer: open `/jisajili`, register with any `07…` number, type the code shown on screen.
-- Admin: open `/jisajili?mode=reset`, use **0700 000 000**, then go to `/admin`.
+- Admin: open `/ingia/admin`, use **0700 000 000** and password `demo-admin-2026`.
 
 ```bash
 npm test               # settlement rules (16 tests)
@@ -32,6 +32,13 @@ npm run build
 5. **Lipa Namba**: set `NEXT_PUBLIC_LIPA_NAMBA` once the merchant till for Pondi Technologies is active.
 6. **Deploy** on Netlify (`pondifazabet`). It auto-deploys from `main`.
 7. **Results job**: `netlify/functions/settle.mts` is a Netlify scheduled function that calls `/api/cron/settle` every 15 minutes with `CRON_SECRET`. Nothing to set up beyond that key. The admin dashboard also has an **Angalia matokeo sasa** button.
+
+8. **Admin password**: admins log in at `/ingia/admin` with phone + password (customers keep the 4-digit PIN). Create or reset an admin in the Supabase SQL editor:
+   ```sql
+   insert into public.users (name, phone, is_admin, password_hash)
+   values ('Jina', '+2557XXXXXXXX', true, extensions.crypt('PASSWORD', extensions.gen_salt('bf', 10)))
+   on conflict (phone) do update set is_admin = true, password_hash = excluded.password_hash, failed_pins = 0, locked_until = null;
+   ```
 
 ## How it is built, and why
 

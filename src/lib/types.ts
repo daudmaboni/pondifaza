@@ -47,6 +47,8 @@ export type User = {
   phone: string; // E.164, e.g. +255712345678
   isAdmin: boolean;
   pinHash: string | null;
+  /** Admins only: bcrypt hash of a full password. When set, PIN login is refused. */
+  passwordHash: string | null;
   failedPins: number;
   lockedUntil: string | null;
   createdAt: string;

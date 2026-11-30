@@ -65,7 +65,7 @@ export async function requireUser(next = "/"): Promise<User> {
 
 export async function requireAdmin(): Promise<User> {
   const u = await currentUser();
-  if (!u) redirect("/ingia?next=/admin");
+  if (!u) redirect("/ingia/admin");
   if (!u.isAdmin) redirect("/");
   return u;
 }

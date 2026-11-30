@@ -37,6 +37,9 @@ export const DEMO_MODE = !(
   process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+/** Demo mode only: the sample admin (0700 000 000) logs in at /ingia/admin with this. */
+export const DEMO_ADMIN_PASSWORD = "demo-admin-2026";
+
 /** Phones (E.164, comma separated) that become admins when they register. */
 export const ADMIN_PHONES = (process.env.ADMIN_PHONES || (DEMO_MODE ? "+255700000000" : ""))
   .split(",")

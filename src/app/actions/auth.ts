@@ -82,6 +82,10 @@ export async function loginWithPin(_: LoginState, fd: FormData): Promise<LoginSt
   const store = getStore();
   const user = await store.getUserByPhone(phone);
   if (!user || !user.pinHash) return { errors: { form: "Namba au PIN si sahihi." } };
+  // Admins with a password must use it: a 4-digit PIN is too weak for the account that confirms payments.
+  if (user.isAdmin && user.passwordHash) {
+    return { errors: { form: "Hii ni akaunti ya admin. Ingia kwa password kwenye ukurasa wa admin." } };
+  }
   if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
     return { errors: { form: `Akaunti imefungwa kwa muda. Jaribu baada ya dakika ${PIN_LOCK_MINUTES}, au weka PIN mpya.` } };
   }
@@ -97,6 +101,40 @@ export async function loginWithPin(_: LoginState, fd: FormData): Promise<LoginSt
   await store.updateUser(user.id, { failedPins: 0, lockedUntil: null });
   await startSession(user.id);
   redirect(safeNext(fd.get("next")));
+}
+
+export type AdminLoginState = { errors?: Partial<Record<"phone" | "password" | "form", string>> };
+
+/** Admin login with phone + full password. Same lockout as the PIN; every login is audited. */
+export async function loginAdmin(_: AdminLoginState, fd: FormData): Promise<AdminLoginState> {
+  const phone = normalizePhone(String(fd.get("phone") ?? ""));
+  const password = String(fd.get("password") ?? "");
+  if (!phone) return { errors: { phone: "Namba si sahihi. Mfano: 0712 345 678" } };
+  if (!password) return { errors: { password: "Weka password." } };
+
+  const store = getStore();
+  const user = await store.getUserByPhone(phone);
+  // One message for every failure so nobody can learn which numbers are admins.
+  const denied = "Namba au password si sahihi.";
+  if (!user || !user.isAdmin || !user.passwordHash) return { errors: { form: denied } };
+  if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+    return { errors: { form: `Akaunti imefungwa kwa muda. Jaribu baada ya dakika ${PIN_LOCK_MINUTES}.` } };
+  }
+  if (!(await comparePin(password, user.passwordHash))) {
+    const failed = user.failedPins + 1;
+    const lock = failed >= PIN_MAX_ATTEMPTS;
+    await store.updateUser(user.id, {
+      failedPins: lock ? 0 : failed,
+      lockedUntil: lock ? new Date(Date.now() + PIN_LOCK_MINUTES * 60_000).toISOString() : null,
+    });
+    await store.audit({ actorId: user.id, action: lock ? "admin.login_locked" : "admin.login_failed", entity: "user", entityId: user.id });
+    return { errors: { form: lock ? `Password imekosewa mara ${PIN_MAX_ATTEMPTS}. Akaunti imefungwa dakika ${PIN_LOCK_MINUTES}.` : `${denied} Majaribio ${PIN_MAX_ATTEMPTS - failed} yamebaki.` } };
+  }
+  await store.updateUser(user.id, { failedPins: 0, lockedUntil: null });
+  await store.audit({ actorId: user.id, action: "admin.login", entity: "user", entityId: user.id });
+  await startSession(user.id);
+  const next = safeNext(fd.get("next"));
+  redirect(next.startsWith("/admin") ? next : "/admin");
 }
 
 export async function logout() {

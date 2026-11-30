@@ -36,7 +36,7 @@ const toSlip = (r: any): Slip => ({
   picks: ((r.picks ?? []) as any[]).sort((a, b) => a.position - b.position).map(toPick),
 });
 const toUser = (r: any): User => ({
-  id: r.id, name: r.name, phone: r.phone, isAdmin: r.is_admin, pinHash: r.pin_hash,
+  id: r.id, name: r.name, phone: r.phone, isAdmin: r.is_admin, pinHash: r.pin_hash, passwordHash: r.password_hash ?? null,
   failedPins: r.failed_pins, lockedUntil: r.locked_until, createdAt: r.created_at,
 });
 const toPayment = (r: any): Payment => ({

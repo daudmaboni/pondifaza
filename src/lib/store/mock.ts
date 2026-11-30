@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { DEMO_ADMIN_PASSWORD } from "../config";
 import type { Otp, Payment, Pick, Selection, Slip, Subscription, Tier, User } from "../types";
 import { addDays, tzDate } from "../format";
 import { settleSelection, slipStatus } from "../settle";
@@ -112,7 +114,7 @@ function seed(): DB {
 
   const admin: User = {
     id: randomUUID(), name: "Admin", phone: "+255700000000", isAdmin: true,
-    pinHash: null, failedPins: 0, lockedUntil: null, createdAt: new Date().toISOString(),
+    pinHash: null, passwordHash: bcrypt.hashSync(DEMO_ADMIN_PASSWORD, 10), failedPins: 0, lockedUntil: null, createdAt: new Date().toISOString(),
   };
   return { users: [admin], otps: new Map(), slips, subs: [], payments: [] };
 }
@@ -177,7 +179,7 @@ export const mockStore: Store = {
   async getUserById(id) { const u = db().users.find((x) => x.id === id); return u ? clone(u) : null; },
   async getUserByPhone(phone) { const u = db().users.find((x) => x.phone === phone); return u ? clone(u) : null; },
   async createUser({ name, phone, isAdmin }) {
-    const u: User = { id: randomUUID(), name, phone, isAdmin, pinHash: null, failedPins: 0, lockedUntil: null, createdAt: new Date().toISOString() };
+    const u: User = { id: randomUUID(), name, phone, isAdmin, pinHash: null, passwordHash: null, failedPins: 0, lockedUntil: null, createdAt: new Date().toISOString() };
     db().users.push(u);
     return clone(u);
   },
