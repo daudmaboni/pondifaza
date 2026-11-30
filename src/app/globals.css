@@ -71,6 +71,13 @@ body {
   color: var(--color-ink);
 }
 
+/* On wide screens the page header joins the top nav as one flat panel (no seam). */
+@media (min-width: 64rem) {
+  .forest.forest-flat-lg {
+    background-image: radial-gradient(70% 140% at 85% 100%, rgba(46, 196, 128, 0.14), transparent 65%);
+  }
+}
+
 /* Deep forest panel with a soft green glow from the top right. */
 .forest {
   background-color: var(--color-forest);

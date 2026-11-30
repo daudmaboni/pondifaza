@@ -65,7 +65,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           )}
         </div>
-        <nav className="mt-4 mb-4 flex rounded-full bg-white/[0.08] p-1 lg:mt-0 lg:mb-0 lg:max-w-md" aria-label={t.home.daysAria}>
+        <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+        <div className="hidden min-w-0 lg:block">
+          <h2 className="font-display text-[40px] leading-none font-medium capitalize">{dayLabel(date, lang)}</h2>
+        </div>
+        <nav className="mt-4 mb-4 flex rounded-full border border-white/[0.06] bg-white/[0.07] p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
           {DAYS.map((x) => {
             const on = x.key === day.key;
             return (
@@ -74,8 +78,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 href={x.key === "leo" ? "/" : `/?d=${x.key}`}
                 scroll={false}
                 aria-current={on ? "page" : undefined}
-                className={`press flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium ${
-                  on ? "bg-white text-ink" : "text-on-field-2"
+                className={`press flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors ${
+                  on ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.25)]" : "text-on-field-2 hover:text-white"
                 }`}
               >
                 {t.home.days[x.key]}
@@ -83,11 +87,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             );
           })}
         </nav>
+        </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-8 lg:pt-6">
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-8 lg:pt-8">
         <div className="flex flex-col gap-4">
-        <p className="px-1 text-[13px] font-medium tracking-wide text-muted uppercase">{dayLabel(date, lang)}</p>
+        <p className="px-1 text-[13px] font-medium tracking-wide text-muted uppercase lg:hidden">{dayLabel(date, lang)}</p>
 
         {day.key === "leo" && (
           <NextKickoff
@@ -102,7 +107,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         )}
         </div>
 
-        <div className="flex flex-col gap-4 lg:pt-9">
+        <div className="flex flex-col gap-4">
 
         {vip ? <VipCard view={vipView(vip, vipEntitled)} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 

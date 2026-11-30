@@ -26,11 +26,11 @@ export function AppHeader({ children, sticky = true, langSwitch = true }: { chil
 
   return (
     <header
-      className={`forest sticky top-0 z-20 rounded-b-[24px] text-white transition-transform duration-300 ease-out lg:static lg:rounded-none ${
+      className={`forest sticky top-0 z-20 rounded-b-[28px] text-white shadow-[0_8px_24px_-12px_rgba(10,28,20,0.45)] transition-transform duration-300 ease-out lg:static lg:rounded-b-[32px] forest-flat-lg ${
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),14px)] lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-6">
+      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-8 lg:pt-10 lg:pb-9">
         {langSwitch ? (
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">{children}</div>

@@ -56,7 +56,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       <RememberTier tier={tier} />
       <AppHeader langSwitch={false}>
         <div className="flex items-center justify-between gap-2 pb-3.5">
-          <h1 className="mr-auto font-display text-[26px] font-medium">{t.results.title}</h1>
+          <h1 className="mr-auto font-display text-[26px] font-medium lg:text-[40px] lg:leading-none">{t.results.title}</h1>
           <LangSwitch />
           <nav className="flex flex-none rounded-full bg-white/10 p-[3px]" aria-label={t.results.tierAria}>
             {(["free", "vip"] as const).map((tt) => (
