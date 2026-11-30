@@ -33,7 +33,10 @@ const toPick = (r: any): Pick => ({
 const toSlip = (r: any): Slip => ({
   id: r.id, date: r.slip_date, tier: r.tier, status: r.status, publishedAt: r.published_at,
   firstKickoffAt: r.first_kickoff_at,
-  picks: ((r.picks ?? []) as any[]).sort((a, b) => a.position - b.position).map(toPick),
+  // Kickoff order (earliest first); posting order only breaks ties.
+  picks: ((r.picks ?? []) as any[])
+    .sort((a, b) => new Date(a.kickoff_at).getTime() - new Date(b.kickoff_at).getTime() || a.position - b.position)
+    .map(toPick),
 });
 const toUser = (r: any): User => ({
   id: r.id, name: r.name, phone: r.phone, isAdmin: r.is_admin, pinHash: r.pin_hash, passwordHash: r.password_hash ?? null,
@@ -64,7 +67,8 @@ export const supabaseStore: Store = {
     const slip = must(await sb().from("slips").insert({
       slip_date: date, tier, first_kickoff_at: first, created_by: actorId,
     }).select().single()) as any;
-    must(await sb().from("picks").insert(picks.map((p, i) => ({
+    const ordered = [...picks].sort((a, b) => a.kickoffAt.localeCompare(b.kickoffAt));
+    must(await sb().from("picks").insert(ordered.map((p, i) => ({
       slip_id: slip.id, fixture_id: p.fixtureId, league: p.league, home: p.home, away: p.away,
       kickoff_at: p.kickoffAt, selection: p.selection, odds: p.odds, position: i,
     }))));

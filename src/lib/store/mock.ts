@@ -143,7 +143,7 @@ export const mockStore: Store = {
       throw new Error("Mkeka wa siku hii tayari upo");
     }
     const id = randomUUID();
-    const full: Pick[] = picks.map((p: NewPick) => ({
+    const full: Pick[] = [...picks].sort((a, b) => a.kickoffAt.localeCompare(b.kickoffAt)).map((p: NewPick) => ({
       ...p, id: randomUUID(), slipId: id, state: "pending", homeGoals: null, awayGoals: null,
       reviewReason: null, settledAt: null,
     }));
