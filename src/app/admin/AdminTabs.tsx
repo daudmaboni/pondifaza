@@ -2,21 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/components/LangProvider";
+import { adminDict } from "@/lib/i18n-admin";
 
 /**
  * Each section has its own colour so they feel different at a glance:
  * a dot on every tab, and the current tab fills with a soft tint of it.
  */
 const TABS = [
-  { href: "/admin", label: "Dashibodi", c: "#111318", soft: "#eef0f3" },
-  { href: "/admin/mkeka", label: "Post mkeka", c: "#16a34a", soft: "#e5f6eb" },
-  { href: "/admin/malipo", label: "Malipo", c: "#c98a00", soft: "#fff3c4" },
-  { href: "/admin/matokeo", label: "Matokeo", c: "#e8590c", soft: "#fdede3" },
-  { href: "/admin/wateja", label: "Wateja", c: "#7c3aed", soft: "#f1eafe" },
-];
+  { href: "/admin", key: "home", c: "#111318", soft: "#eef0f3" },
+  { href: "/admin/mkeka", key: "post", c: "#16a34a", soft: "#e5f6eb" },
+  { href: "/admin/malipo", key: "payments", c: "#c98a00", soft: "#fff3c4" },
+  { href: "/admin/matokeo", key: "review", c: "#e8590c", soft: "#fdede3" },
+  { href: "/admin/wateja", key: "customers", c: "#7c3aed", soft: "#f1eafe" },
+] as const;
 
 export function AdminTabs() {
   const path = usePathname();
+  const labels = adminDict[useLang()].tabs;
   return (
     <nav className="-mx-3 mt-3 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Admin">
       <div className="glass-track inline-flex gap-1 rounded-full p-1">
@@ -33,7 +36,7 @@ export function AdminTabs() {
               }`}
             >
               <span aria-hidden className="size-2 flex-none rounded-full" style={{ background: t.c }} />
-              {t.label}
+              {labels[t.key]}
             </Link>
           );
         })}

@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { confirmPayment, rejectPayment } from "@/app/actions/admin";
+import { useLang } from "@/components/LangProvider";
+import { adminDict } from "@/lib/i18n-admin";
 
 type Row = { id: string; userName: string; userPhone: string; plan: string; planName: string; amount: string; reference: string; created: string };
 
@@ -14,6 +16,7 @@ export function PaymentRow({ row }: { row: Row }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const a = adminDict[useLang()].payments;
 
   function confirm() {
     start(async () => {
@@ -36,8 +39,8 @@ export function PaymentRow({ row }: { row: Row }) {
     setState("idle");
   }
 
-  if (state === "confirmed") return <li className="reveal rounded-[24px] bg-won-soft p-5 text-sm font-semibold text-won">✓ {row.userName}: VIP imefunguliwa ({row.planName})</li>;
-  if (state === "rejected") return <li className="reveal rounded-[24px] bg-lost-soft p-5 text-sm font-semibold text-lost">{row.reference} imekataliwa</li>;
+  if (state === "confirmed") return <li className="reveal rounded-[24px] bg-won-soft p-5 text-sm font-semibold text-won">✓ {a.confirmed(row.userName, row.planName)}</li>;
+  if (state === "rejected") return <li className="reveal rounded-[24px] bg-lost-soft p-5 text-sm font-semibold text-lost">{a.rejectedRow(row.reference)}</li>;
 
   return (
     <li className="card flex flex-col gap-4 p-5">
@@ -50,16 +53,16 @@ export function PaymentRow({ row }: { row: Row }) {
       </div>
       {state === "rejecting" ? (
         <div className="flex h-12 items-center justify-between rounded-full bg-ink px-5 text-sm text-white">
-          <span>Inakataliwa…</span>
-          <button onClick={undo} className="press tap font-semibold text-gem">Rudisha</button>
+          <span>{a.rejecting}</span>
+          <button onClick={undo} className="press tap font-semibold text-gem">{a.undo}</button>
         </div>
       ) : (
         <div className="flex gap-2">
           <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-white">
-            {pending ? "Inathibitisha…" : "Thibitisha · fungua VIP"}
+            {pending ? a.confirming : a.confirm}
           </button>
           <button disabled={pending} onClick={reject} className="press h-12 rounded-full border-[1.5px] border-danger px-5 font-semibold text-danger">
-            Kataa malipo
+            {a.reject}
           </button>
         </div>
       )}

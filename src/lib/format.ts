@@ -1,6 +1,6 @@
 import type { Selection } from "./types";
 import { TIMEZONE } from "./config";
-import { dict, type Lang } from "./i18n";
+import { DEFAULT_LANG, dict, type Lang } from "./i18n";
 
 /** Date in Tanzania as YYYY-MM-DD, shifted by whole days. */
 export function tzDate(offsetDays = 0, from: Date = new Date()): string {
@@ -21,19 +21,19 @@ export function timeHM(iso: string): string {
 }
 
 /** "Jumamosi, 28 Nov" / "Saturday, 28 Nov" style label for a YYYY-MM-DD date. */
-export function dayLabel(date: string, lang: Lang = "sw"): string {
+export function dayLabel(date: string, lang: Lang = DEFAULT_LANG): string {
   const { days, months } = dict[lang].date;
   const d = new Date(`${date}T12:00:00Z`);
   return `${days[d.getUTCDay()]}, ${d.getUTCDate()} ${months[d.getUTCMonth()].slice(0, 3)}`;
 }
 
-export function longDate(iso: string, lang: Lang = "sw"): string {
+export function longDate(iso: string, lang: Lang = DEFAULT_LANG): string {
   const date = tzDate(0, new Date(iso));
   const d = new Date(`${date}T12:00:00Z`);
   return `${d.getUTCDate()} ${dict[lang].date.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-export function monthName(month: number, lang: Lang = "sw"): string {
+export function monthName(month: number, lang: Lang = DEFAULT_LANG): string {
   return dict[lang].date.months[month];
 }
 
@@ -60,7 +60,7 @@ export function maskPhone(phone: string): string {
 }
 
 /** Label for a pick in the visitor's language, using team names where it helps. */
-export function selectionLabel(s: Selection, home: string, away: string, lang: Lang = "sw"): string {
+export function selectionLabel(s: Selection, home: string, away: string, lang: Lang = DEFAULT_LANG): string {
   const t = dict[lang].pick;
   const team = (x: "home" | "away") => (x === "home" ? home : away);
   switch (s.market) {

@@ -2,7 +2,7 @@
 
 import type { Pick, Slip } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
-import { dict } from "@/lib/i18n";
+import { DEFAULT_LANG, dict } from "@/lib/i18n";
 import { useLang, useT } from "./LangProvider";
 import { odds, selectionLabel, timeHM } from "@/lib/format";
 import { settleSelection, totalOdds } from "@/lib/settle";
@@ -23,7 +23,7 @@ export function TeamBadge({ name }: { name: string }) {
   );
 }
 
-export function slipText(slip: Slip, lang: Lang = "sw") {
+export function slipText(slip: Slip, lang: Lang = DEFAULT_LANG) {
   const t = dict[lang].slip;
   const lines = slip.picks.map(
     (p) => `${p.home} vs ${p.away} (${timeHM(p.kickoffAt)}) — ${selectionLabel(p.selection, p.home, p.away, lang)} @ ${odds(p.odds)}`,

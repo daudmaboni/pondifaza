@@ -6,6 +6,8 @@ import type { Fixture } from "@/lib/types";
 import { PRESETS, type OddsBook } from "@/lib/presets";
 import { inputCls } from "../ui";
 import { MarketPicker } from "./MarketPicker";
+import { useLang } from "@/components/LangProvider";
+import { adminDict, type AdminDict } from "@/lib/i18n-admin";
 
 /** book: odds from the API ("loading" while fetching, null = none). auto: odds box still holds the API price. */
 type Draft = { fixture: Fixture; preset: string; odds: string; book: OddsBook | null | "loading" | "error"; auto: boolean };
@@ -24,6 +26,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const a = adminDict[useLang()].post;
 
   useEffect(() => {
     let alive = true;
@@ -90,7 +93,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         })),
       };
       const r = await publishSlip(JSON.stringify(payload));
-      if (r.ok) { setPicks([]); setResult({ ok: true, text: "Mkeka umewekwa ✓ Unaonekana kwenye site sasa. Unaweza kuweka mwingine." }); }
+      if (r.ok) { setPicks([]); setResult({ ok: true, text: a.published }); }
       else setResult({ ok: false, text: r.error });
     });
   }
@@ -101,24 +104,24 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
     <div className="flex flex-col gap-4">
       <section className="flex flex-wrap gap-2">
         <Seg value={date} onChange={setDate} options={dates} />
-        <Seg value={tier} onChange={(v) => setTier(v as "free" | "vip")} options={[{ value: "free", label: "Bure" }, { value: "vip", label: "VIP" }]} />
+        <Seg value={tier} onChange={(v) => setTier(v as "free" | "vip")} options={[{ value: "free", label: a.free }, { value: "vip", label: "VIP" }]} />
       </section>
 
       <section className={`rounded-[24px] p-5 ${tier === "vip" ? "forest" : "card"}`}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-xl">Mkeka {tier === "vip" ? "wa VIP" : "wa bure"}</h2>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${tier === "vip" ? "bg-gem-soft text-gem" : "bg-ground text-ink-2"}`}>{picks.length} mechi</span>
+          <h2 className="font-display text-xl">{a.slipTitle(tier === "vip")}</h2>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${tier === "vip" ? "bg-gem-soft text-gem" : "bg-ground text-ink-2"}`}>{a.matches(picks.length)}</span>
         </div>
-        {picks.length === 0 && <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-muted"}`}>Chagua mechi kutoka orodha hapa chini.</p>}
+        {picks.length === 0 && <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-muted"}`}>{a.chooseBelow}</p>}
         <ul className="flex flex-col gap-2">
           {picks.map((p, i) => (
             <li key={p.fixture.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-ground p-3 text-ink">
               <span className="min-w-[160px] flex-1 text-sm">
                 <strong>{p.fixture.home} vs {p.fixture.away}</strong>
                 <span className="block text-xs text-muted">{p.fixture.league} · {time(p.fixture.kickoffAt)}</span>
-                <OddsHint d={p} />
+                <OddsHint d={p} a={a} />
               </span>
-              <label className="sr-only" htmlFor={`m${i}`}>Soko</label>
+              <label className="sr-only" htmlFor={`m${i}`}>{a.market}</label>
               <MarketPicker id={`m${i}`} fixture={p.fixture} value={p.preset} book={p.book} onChange={(preset) => {
                 try { localStorage.setItem("pf:lastMarket", preset); } catch {}
                 update(p.fixture.id, (x) => {
@@ -131,33 +134,33 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
               <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
                 onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
                 className={`h-11 w-20 rounded-full border-[1.5px] bg-card px-2 text-center font-semibold tabular-nums outline-pitch ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-[#C9D2CC]"}`} />
-              <button onClick={() => remove(i)} className="press h-11 rounded-full px-3 text-sm font-semibold text-danger">Ondoa</button>
+              <button onClick={() => remove(i)} className="press h-11 rounded-full px-3 text-sm font-semibold text-danger">{a.remove}</button>
             </li>
           ))}
         </ul>
         {picks.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-ink-2"}`}>Odds jumla <strong className={`font-display text-[28px] tabular-nums ${tier === "vip" ? "text-gem" : "text-ink"}`}>{total.toFixed(2)}</strong></p>
+            <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-ink-2"}`}>{a.totalOdds} <strong className={`font-display text-[28px] tabular-nums ${tier === "vip" ? "text-gem" : "text-ink"}`}>{total.toFixed(2)}</strong></p>
             <button disabled={!valid || pending} onClick={publish} className={`press h-12 rounded-full px-6 font-semibold ${tier === "vip" ? "btn-gold" : "bg-accent text-white"}`}>
-              {pending ? "Inaweka…" : `Weka mkeka wa ${tier === "vip" ? "VIP" : "bure"}`}
+              {pending ? a.publishing : a.publish(tier === "vip")}
             </button>
           </div>
         )}
         {result && <p aria-live="polite" className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${result.ok ? "bg-won-soft text-won" : "bg-lost-soft text-lost"}`}>{result.text}</p>}
-        <p className={`mt-3 text-xs ${tier === "vip" ? "text-vsub" : "text-muted"}`}>Ukishaweka, pick haiwezi kubadilishwa mechi ikianza. Tumia line za nusu tu (1.5, 2.5).</p>
+        <p className={`mt-3 text-xs ${tier === "vip" ? "text-vsub" : "text-muted"}`}>{a.rules}</p>
       </section>
 
       <section className="card p-5">
-        <label htmlFor="q" className="mb-2 block font-display text-xl">Tafuta mechi</label>
-        <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Timu, ligi au nchi…"
+        <label htmlFor="q" className="mb-2 block font-display text-xl">{a.search}</label>
+        <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={a.searchPlaceholder}
           className={`${inputCls} mb-3`} />
-        {loadError && <p className="text-sm font-semibold text-lost">Imeshindikana kupata mechi: {loadError}</p>}
+        {loadError && <p className="text-sm font-semibold text-lost">{a.loadFailed(loadError)}</p>}
         {!fixtures && !loadError && <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-14" />)}</div>}
         {fixtures && shown.length === 0 && (
           <div className="text-sm text-ink-2">
-            Hakuna mechi {query ? <>ya &ldquo;<strong>{query}</strong>&rdquo;</> : ""} ambayo bado haijaanza.{" "}
-            {query && <button onClick={() => setQuery("")} className="font-semibold text-pitch underline">Futa utafutaji</button>}
-            {dates.length > 1 && date === dates[0].value && <> · <button onClick={() => setDate(dates[1].value)} className="font-semibold text-pitch underline">Angalia kesho</button></>}
+            {a.noneA}{query ? a.noneQuery(query) : ""}{a.noneB}{" "}
+            {query && <button onClick={() => setQuery("")} className="font-semibold text-pitch underline">{a.clearSearch}</button>}
+            {dates.length > 1 && date === dates[0].value && <> · <button onClick={() => setDate(dates[1].value)} className="font-semibold text-pitch underline">{a.seeTomorrow}</button></>}
           </div>
         )}
         <ul className="flex flex-col divide-y divide-line">
@@ -167,7 +170,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
                 className="press flex w-full items-center gap-3 py-2.5 text-left">
                 <span className="w-12 text-sm font-semibold tabular-nums text-ink">{time(f.kickoffAt)}</span>
                 <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
-                <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white">+ Ongeza</span>
+                <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white">{a.add}</span>
               </button>
             </li>
           ))}
@@ -176,21 +179,21 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
 
       {removed && (
         <div role="status" className="reveal fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-full bg-ink px-5 py-3 text-sm text-white shadow-lg">
-          <span>Umeondoa {removed.draft.fixture.home} vs {removed.draft.fixture.away}</span>
-          <button onClick={undo} className="press tap font-semibold text-gem">Rudisha</button>
+          <span>{a.removed(`${removed.draft.fixture.home} vs ${removed.draft.fixture.away}`)}</span>
+          <button onClick={undo} className="press tap font-semibold text-gem">{a.undo}</button>
         </div>
       )}
     </div>
   );
 }
 
-function OddsHint({ d }: { d: Draft }) {
-  if (d.book === "loading") return <span className="block text-xs text-muted">Inatafuta odds…</span>;
-  if (d.book === "error") return <span className="block text-xs font-semibold text-lost">Odds hazikupatikana — andika mwenyewe</span>;
-  if (!d.book) return <span className="block text-xs font-semibold text-ink-2">Hakuna odds za mechi hii — andika mwenyewe</span>;
-  if (!d.auto) return <span className="block text-xs text-muted">Odds umeandika mwenyewe{priceFor(d.book, d.preset) ? ` · ${d.book.bookmaker}: ${priceFor(d.book, d.preset)}` : ""}</span>;
-  if (!d.odds) return <span className="block text-xs font-semibold text-ink-2">{d.book.bookmaker} haina soko hili — andika mwenyewe</span>;
-  return <span className="block text-xs text-won">Odds za {d.book.bookmaker} ✓</span>;
+function OddsHint({ d, a }: { d: Draft; a: AdminDict["post"] }) {
+  if (d.book === "loading") return <span className="block text-xs text-muted">{a.oddsLoading}</span>;
+  if (d.book === "error") return <span className="block text-xs font-semibold text-lost">{a.oddsError}</span>;
+  if (!d.book) return <span className="block text-xs font-semibold text-ink-2">{a.oddsNone}</span>;
+  if (!d.auto) return <span className="block text-xs text-muted">{a.oddsTyped}{priceFor(d.book, d.preset) ? ` · ${d.book.bookmaker}: ${priceFor(d.book, d.preset)}` : ""}</span>;
+  if (!d.odds) return <span className="block text-xs font-semibold text-ink-2">{a.oddsNoMarket(d.book.bookmaker)}</span>;
+  return <span className="block text-xs text-won">{a.oddsFrom(d.book.bookmaker)}</span>;
 }
 
 function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {

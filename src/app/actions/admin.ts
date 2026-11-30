@@ -9,6 +9,10 @@ import { PLANS } from "@/lib/config";
 import { assertHalfLine } from "@/lib/settle";
 import { tzDate } from "@/lib/format";
 import { sendSms } from "@/lib/sms";
+import { getLang } from "@/lib/lang";
+import { adminDict } from "@/lib/i18n-admin";
+
+const errs = async () => adminDict[await getLang()].errors;
 
 // Every admin action checks the session itself: a server action is a public
 // endpoint, so hiding the button is not enough.
@@ -40,21 +44,22 @@ export type PublishResult = { ok: true } | { ok: false; error: string };
 
 export async function publishSlip(json: string): Promise<PublishResult> {
   const admin = await requireAdmin();
+  const e = await errs();
   const parsed = slipInput.safeParse(JSON.parse(json));
-  if (!parsed.success) return { ok: false, error: "Taarifa za mkeka si kamili." };
+  if (!parsed.success) return { ok: false, error: e.slipIncomplete };
   const input = parsed.data;
 
   const now = Date.now();
   for (const p of input.picks) {
-    if (new Date(p.kickoffAt).getTime() <= now) return { ok: false, error: `${p.home} vs ${p.away} imeshaanza. Pick lazima iwekwe kabla ya mechi.` };
+    if (new Date(p.kickoffAt).getTime() <= now) return { ok: false, error: e.started(`${p.home} vs ${p.away}`) };
     if ("line" in p.selection) {
-      try { assertHalfLine(p.selection.line); } catch { return { ok: false, error: "Tumia line za nusu tu (0.5, 1.5, 2.5…)." }; }
+      try { assertHalfLine(p.selection.line); } catch { return { ok: false, error: e.halfLines }; }
     }
   }
   if (new Set(input.picks.map((p) => p.fixtureId)).size !== input.picks.length) {
-    return { ok: false, error: "Mechi moja imewekwa mara mbili." };
+    return { ok: false, error: e.duplicate };
   }
-  if (input.date < tzDate()) return { ok: false, error: "Huwezi kuweka mkeka wa siku iliyopita." };
+  if (input.date < tzDate()) return { ok: false, error: e.pastDate };
 
   const store = getStore();
   const slip = await store.createSlip(input, admin.id);
@@ -67,7 +72,7 @@ export async function confirmPayment(paymentId: string): Promise<PublishResult> 
   const admin = await requireAdmin();
   const store = getStore();
   const pay = (await store.listPayments("pending")).find((p) => p.id === paymentId);
-  if (!pay) return { ok: false, error: "Malipo haya yameshashughulikiwa." };
+  if (!pay) return { ok: false, error: (await errs()).paymentHandled };
   const sub = await store.confirmPayment(paymentId, admin.id, PLANS[pay.plan].days);
   await store.audit({ actorId: admin.id, action: "payment.confirmed", entity: "payment", entityId: paymentId, after: { endsAt: sub.endsAt } });
   try {
@@ -89,10 +94,10 @@ export async function rejectPayment(paymentId: string, note: string): Promise<Pu
 
 export async function resolvePick(pickId: string, state: "won" | "lost" | "void", reason: string): Promise<PublishResult> {
   const admin = await requireAdmin();
-  if (reason.trim().length < 3) return { ok: false, error: "Andika sababu (itaonekana kwenye rekodi)." };
+  if (reason.trim().length < 3) return { ok: false, error: (await errs()).reasonNeeded };
   const store = getStore();
   const flagged = (await store.listFlaggedPicks()).find((p) => p.id === pickId);
-  if (!flagged) return { ok: false, error: "Pick hii imeshatatuliwa." };
+  if (!flagged) return { ok: false, error: (await errs()).pickResolved };
   await store.setPickResult(pickId, { state, homeGoals: flagged.homeGoals, awayGoals: flagged.awayGoals });
   await store.flagPick(pickId, reason.trim());
   await store.recomputeSlip(flagged.slipId);
@@ -109,7 +114,7 @@ export async function settleNow() {
 
 export async function grantVip(userId: string, days: number): Promise<PublishResult> {
   const admin = await requireAdmin();
-  if (![1, 7, 30].includes(days)) return { ok: false, error: "Siku si sahihi." };
+  if (![1, 7, 30].includes(days)) return { ok: false, error: (await errs()).badDays };
   const store = getStore();
   const sub = await store.grantVip(userId, admin.id, days);
   await store.audit({ actorId: admin.id, action: "vip.granted", entity: "user", entityId: userId, after: { days, endsAt: sub.endsAt } });

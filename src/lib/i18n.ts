@@ -1,16 +1,16 @@
 /**
- * All customer-facing text, in Kiswahili (default) and English.
+ * All customer-facing text, in English (default) and Kiswahili.
  *
  * Kiswahili is the source: `en` must have exactly the same keys (TypeScript
  * checks this), so a missing translation is a build error, not a blank screen.
- * The admin panel stays in Kiswahili on purpose; it is only used by the team.
+ * Admin panel text lives in i18n-admin.ts.
  *
  * Safe to import from both server and client code (plain data, no secrets).
  */
 
 export type Lang = "sw" | "en";
 export const LANGS: Lang[] = ["sw", "en"];
-export const DEFAULT_LANG: Lang = "sw";
+export const DEFAULT_LANG: Lang = "en";
 export const LANG_COOKIE = "pf_lang";
 export const isLang = (v: unknown): v is Lang => v === "sw" || v === "en";
 
