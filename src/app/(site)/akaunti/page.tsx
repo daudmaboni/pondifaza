@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AppHeader } from "@/components/AppHeader";
+import { TabHeader } from "@/components/AppHeader";
 import { currentUser, vipUntil } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { daysUntil, longDate, maskPhone, tzs } from "@/lib/format";
@@ -26,7 +26,7 @@ export default async function Account() {
   if (!user) {
     return (
       <>
-        <AppHeader sticky={false}><h1 className="pb-4 font-display text-2xl font-medium">{t.account.title}</h1></AppHeader>
+        <TabHeader title={t.account.title} />
         <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
           <p className="text-sm text-ink-2">{t.account.guest}</p>
           <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-white">{t.common.signupFree}</Link>
@@ -42,7 +42,7 @@ export default async function Account() {
 
   return (
     <>
-      <AppHeader sticky={false}><h1 className="pb-4 font-display text-2xl font-medium">{t.account.title}</h1></AppHeader>
+      <TabHeader title={t.account.title} />
       <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-4">
         <section className="card p-5">
           <p className="text-lg font-semibold">{user.name}</p>

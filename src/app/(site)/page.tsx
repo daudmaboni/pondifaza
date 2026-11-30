@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AppHeader } from "@/components/AppHeader";
+import { TabHeader } from "@/components/AppHeader";
 import { SlipCard } from "@/components/Slip";
 import { VipCard, VipPromo } from "@/components/VipCard";
 import { RecordStrip } from "@/components/RecordStrip";
@@ -9,9 +9,7 @@ import { addDays, dayLabel, tzDate } from "@/lib/format";
 import { record, vipView } from "@/lib/views";
 import { getLang } from "@/lib/lang";
 import { dict } from "@/lib/i18n";
-import { LangSwitch } from "@/components/LangSwitch";
 import { NextKickoff } from "@/components/KickoffClock";
-import { Logo } from "@/components/Logo";
 import { LiveProvider } from "@/components/LiveScores";
 
 export const dynamic = "force-dynamic";
@@ -51,26 +49,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <LiveProvider date={date} kickoffs={matches.filter((m) => m.pending).map((m) => m.kickoffAt)}>
-      <AppHeader langSwitch={false}>
-        <div className="flex items-center justify-between gap-2 lg:hidden">
-          <h1 className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></h1>
-          <LangSwitch />
-          {user ? (
-            <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full bg-white/10 px-3 text-sm font-semibold whitespace-nowrap sm:px-4">
-              {vipEnd ? "VIP ✓" : user.name.split(" ")[0]}
-            </Link>
-          ) : (
-            <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-mint px-4 text-sm font-semibold whitespace-nowrap text-forest">
-              {t.common.signup}
-            </Link>
-          )}
-        </div>
-        <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
-        <div className="mt-5 min-w-0 lg:mt-0">
-          <p className="text-[13px] text-on-field-2">{t.home.slipsFor}</p>
-          <h2 className="mt-0.5 font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] capitalize lg:mt-1 lg:text-[44px] lg:leading-none">{dayLabel(date, lang)}</h2>
-        </div>
-        <nav className="glass-track relative mt-4 mb-[18px] flex rounded-full p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
+      <TabHeader eyebrow={t.home.slipsFor} title={<span className="capitalize">{dayLabel(date, lang)}</span>}>
+        <nav className="glass-track relative flex rounded-full p-1" aria-label={t.home.daysAria}>
           {/* Liquid-glass lens that slides to the chosen day. */}
           <span
             aria-hidden
@@ -94,8 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             );
           })}
         </nav>
-        </div>
-      </AppHeader>
+      </TabHeader>
 
       <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-8">
         <div className="flex flex-col gap-4">

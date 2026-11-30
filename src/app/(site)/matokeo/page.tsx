@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { AppHeader } from "@/components/AppHeader";
-import { LangSwitch } from "@/components/LangSwitch";
+import { TabHeader } from "@/components/AppHeader";
 import { ChevronIcon } from "@/components/icons";
 import { ResultBadge } from "@/components/ResultBadge";
 import { getStore } from "@/lib/store";
@@ -54,10 +53,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   return (
     <>
       <RememberTier tier={tier} />
-      <AppHeader langSwitch={false}>
-        <div className="flex items-center justify-between gap-2 pb-3.5">
-          <h1 className="mr-auto font-display text-[26px] font-medium lg:text-[40px] lg:leading-none">{t.results.title}</h1>
-          <LangSwitch />
+      <TabHeader
+        title={t.results.title}
+        aside={
           <nav className="flex flex-none rounded-full bg-white/10 p-[3px]" aria-label={t.results.tierAria}>
             {(["free", "vip"] as const).map((tt) => (
               <Link
@@ -73,8 +71,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               </Link>
             ))}
           </nav>
-        </div>
-      </AppHeader>
+        }
+      />
 
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
         <div className="flex flex-col gap-3 lg:sticky lg:top-24">

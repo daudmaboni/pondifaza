@@ -1,43 +1,79 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { cache } from "react";
+import { currentUser, vipUntil } from "@/lib/auth";
+import { getT } from "@/lib/lang";
+import { HeaderShell } from "./HeaderShell";
 import { LangSwitch } from "./LangSwitch";
+import { Logo } from "./Logo";
 
 /**
- * Forest-green top panel. On phones it slides away while scrolling down and comes back
- * on scroll up, so the slip gets the screen (Glide rule 9: give the page back).
+ * Top bar for pages reached from inside a flow (sign up, log in, pay, how it works):
+ * a back arrow and a title, with the SW | EN pill top-right.
+ * The four main tabs use TabHeader instead, so they all look the same.
  */
-/** `langSwitch` puts the SW | EN pill top-right; pages that need that spot place it themselves. */
 export function AppHeader({ children, sticky = true, langSwitch = true }: { children: React.ReactNode; sticky?: boolean; langSwitch?: boolean }) {
-  const [hidden, setHidden] = useState(false);
-  const last = useRef(0);
-
-  useEffect(() => {
-    if (!sticky) return;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last.current) < 8) return;
-      setHidden(y > last.current && y > 120);
-      last.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [sticky]);
-
   return (
-    <header
-      className={`glass-forest sticky top-0 z-20 rounded-b-[30px] text-white transition-transform duration-300 ease-out lg:static lg:rounded-b-[32px] forest-flat-lg ${
-        hidden ? "-translate-y-full lg:translate-y-0" : ""
-      }`}
-    >
-      <div className="mx-auto max-w-md px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-9">
-        {langSwitch ? (
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">{children}</div>
-            <div className="pt-[5px]"><LangSwitch /></div>
-          </div>
-        ) : children}
+    <HeaderShell sticky={sticky}>
+      {langSwitch ? (
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">{children}</div>
+          <div className="pt-[5px]"><LangSwitch /></div>
+        </div>
+      ) : children}
+    </HeaderShell>
+  );
+}
+
+const headerUser = cache(async () => {
+  const user = await currentUser();
+  const vip = Boolean(await vipUntil(user));
+  return user ? { firstName: user.name.split(" ")[0], vip } : null;
+});
+
+/**
+ * One top bar for Today, VIP, Results and Account. On phones every tab gets the same
+ * brand row (logo, SW | EN, Sign up or your name), then the page title in the same
+ * place and size. On computers the brand row lives in DesktopNav, so it is hidden here.
+ * `aside` sits to the right of the title (e.g. the Free | VIP switch); `children` goes
+ * under the title on phones and to the right of it on computers (e.g. the day tabs).
+ */
+export async function TabHeader({
+  eyebrow,
+  title,
+  aside,
+  children,
+}: {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  aside?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const [t, user] = await Promise.all([getT(), headerUser()]);
+  return (
+    <HeaderShell>
+      <div className="flex items-center justify-between gap-2 lg:hidden">
+        <Link href="/" aria-label="PondiFaza" className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></Link>
+        <LangSwitch />
+        {user ? (
+          <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full bg-white/10 px-3 text-sm font-semibold whitespace-nowrap sm:px-4">
+            {user.vip ? "VIP ✓" : user.firstName}
+          </Link>
+        ) : (
+          <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-mint px-4 text-sm font-semibold whitespace-nowrap text-forest">
+            {t.common.signup}
+          </Link>
+        )}
       </div>
-    </header>
+      <div className="pb-[18px] lg:flex lg:items-end lg:justify-between lg:gap-8 lg:pb-0">
+        <div className="mt-5 flex items-end justify-between gap-3 lg:mt-0 lg:flex-1">
+          <div className="min-w-0">
+            {eyebrow && <p className="mb-0.5 text-[13px] text-on-field-2 lg:mb-1">{eyebrow}</p>}
+            <h1 className="font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] lg:text-[44px] lg:leading-none">{title}</h1>
+          </div>
+          {aside && <div className="flex-none pb-0.5 lg:pb-1">{aside}</div>}
+        </div>
+        {children && <div className="mt-4 lg:mt-0 lg:w-[400px] lg:flex-none">{children}</div>}
+      </div>
+    </HeaderShell>
   );
 }

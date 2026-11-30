@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AppHeader } from "@/components/AppHeader";
-import { BackIcon, CheckIcon } from "@/components/icons";
+import { TabHeader } from "@/components/AppHeader";
+import { CheckIcon } from "@/components/icons";
 import { getStore } from "@/lib/store";
 import { addDays, longDate, tzDate } from "@/lib/format";
 import { PLANS } from "@/lib/config";
@@ -33,12 +33,7 @@ export default async function VipPage() {
 
   return (
     <>
-      <AppHeader sticky={false}>
-        <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full bg-white/10"><BackIcon size={20} /></Link>
-          <h1 className="font-display text-2xl font-medium">{t.vip.title}</h1>
-        </div>
-      </AppHeader>
+      <TabHeader title={t.vip.title} />
 
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
         <div className="flex flex-col gap-3">
