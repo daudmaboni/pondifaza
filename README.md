@@ -25,15 +25,13 @@ npm run build
 
 ## Go live
 
-1. **Supabase**: create a project, run `supabase/migrations/0001_init.sql` in the SQL editor, copy the URL and **service role** key.
-2. **Secrets**: copy `.env.example` to `.env.local` (and to Vercel → Settings → Environment Variables) and fill it in. Put your own phone in `ADMIN_PHONES` before you register.
+1. **Supabase**: create a project, run the files in `supabase/migrations/` in order in the SQL editor, copy the URL and the **secret key** (`sb_secret_…`, or the legacy service role key).
+2. **Secrets**: copy `.env.example` to `.env.local` (and to Netlify → Project configuration → Environment variables, marking keys and secrets as secret) and fill it in. Put your own phone in `ADMIN_PHONES` before you register.
 3. **API-Football**: free key at api-football.com. The free plan (100 requests/day) is enough to start, because the engine only asks about matches you picked.
 4. **Beem Africa SMS**: create an account, register a sender name, add the keys. Confirm the send endpoint in `src/lib/sms.ts` against your Beem docs.
 5. **Lipa Namba**: set `NEXT_PUBLIC_LIPA_NAMBA` once the merchant till for Pondi Technologies is active.
-6. **Deploy** to Vercel.
-7. **Results cron**: Vercel's free plan only runs cron once a day, so use a free scheduler such as cron-job.org to call this every 15 minutes:
-   `GET https://<your-domain>/api/cron/settle` with header `Authorization: Bearer <CRON_SECRET>`.
-   The admin dashboard also has an **Angalia matokeo sasa** button.
+6. **Deploy** on Netlify (`pondifazabet`). It auto-deploys from `main`.
+7. **Results job**: `netlify/functions/settle.mts` is a Netlify scheduled function that calls `/api/cron/settle` every 15 minutes with `CRON_SECRET`. Nothing to set up beyond that key. The admin dashboard also has an **Angalia matokeo sasa** button.
 
 ## How it is built, and why
 
