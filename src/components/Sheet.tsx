@@ -12,20 +12,20 @@ export function Sheet({
   open, onClose, title, children,
 }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   const t = useT();
-  const [mounted, setMounted] = useState(open);
+  // Stay mounted while open, and for the exit animation after closing.
+  // (No setState during render: that update could get dropped, which closed
+  // the sheet a few ms after it opened, so logout's confirm never showed.)
+  const [lingering, setLingering] = useState(false);
   const [shown, setShown] = useState(false);
-  const [prevOpen, setPrevOpen] = useState(open);
-  // Mount immediately when opened (adjusting state during render, not in an effect).
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) setMounted(true);
-  }
 
   useEffect(() => {
-    // Next frame: slide in / out. After the exit animation: unmount.
-    const raf = requestAnimationFrame(() => setShown(open));
-    const t = open ? null : setTimeout(() => setMounted(false), 250);
-    return () => { cancelAnimationFrame(raf); if (t) clearTimeout(t); };
+    if (open) {
+      const raf = requestAnimationFrame(() => { setLingering(true); setShown(true); });
+      return () => cancelAnimationFrame(raf);
+    }
+    const raf = requestAnimationFrame(() => setShown(false));
+    const timer = setTimeout(() => setLingering(false), 250);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
   }, [open]);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function Sheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!mounted) return null;
+  if (!open && !lingering) return null;
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <button
