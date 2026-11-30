@@ -121,7 +121,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         {slips.length === 0 && (
           <div className="rounded-2xl bg-card p-5 text-center text-sm text-ink-2">
             Hakuna mkeka wa {tier === "vip" ? "VIP" : "bure"} uliotatuliwa {monthName(m - 1)} {y}.{" "}
-            <Link href={q(tier, prev)} className="font-bold text-pitch underline">Angalia mwezi uliopita</Link>
+            <Link href={q(tier, prev)} className="tap font-bold text-pitch underline">Angalia mwezi uliopita</Link>
           </div>
         )}
         {slips.map((s) => (
