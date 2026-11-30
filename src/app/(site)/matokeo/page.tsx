@@ -161,7 +161,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         ))}
         <p className="px-2 text-center text-xs leading-relaxed text-muted">
           Mikeka inafungwa mechi ikianza. Matokeo yanatoka kwenye live scores, si kwa mkono.{" "}
-          <Link href="/jinsi" className="font-bold text-pitch underline">Jinsi inavyofanya kazi</Link>
+          <Link href="/jinsi" className="tap font-bold text-pitch underline">Jinsi inavyofanya kazi</Link>
         </p>
       </main>
     </>

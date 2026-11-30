@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
+        // Loaders run right to left: Tailwind first, then the layer remover,
+        // which keeps the site styled on older phones (see the loader file).
+        loaders: ["./scripts/unlayer-css-loader.cjs", "@tailwindcss/turbopack"],
         as: "*.css",
       },
     },

@@ -83,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         <p className="px-2 text-center text-[11px] leading-relaxed text-muted">
           18+ tu · Tips si uhakika wa kushinda · Odds ni za makadirio, zinaweza kutofautiana kwa bookmaker wako ·{" "}
-          <Link href="/jinsi" className="font-bold text-pitch underline">Jinsi matokeo yanavyowekwa</Link>
+          <Link href="/jinsi" className="tap font-bold text-pitch underline">Jinsi matokeo yanavyowekwa</Link>
         </p>
       </main>
     </>

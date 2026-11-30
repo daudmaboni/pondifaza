@@ -10,7 +10,7 @@ export function RecordStrip({ r, title = "Rekodi · siku 30 zilizopita" }: { r: 
     <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4" aria-label={title}>
       <div className="flex items-baseline justify-between">
         <h2 className="text-[13px] font-bold text-ink-2">{title}</h2>
-        <Link href="/matokeo" className="text-[13px] font-bold text-pitch">Ona yote</Link>
+        <Link href="/matokeo" className="tap text-[13px] font-bold text-pitch">Ona yote</Link>
       </div>
       <div className="flex items-baseline gap-4">
         <Stat n={r.won} label="zimeshinda" cls="text-won" />

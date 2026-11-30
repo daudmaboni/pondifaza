@@ -31,7 +31,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         <SignupForm mode={mode} next={next} />
         {mode === "signup" && (
           <p className="text-center text-[13px] text-muted">
-            Una akaunti? <Link href={`/ingia?next=${encodeURIComponent(next)}`} className="font-extrabold text-pitch">Ingia kwa PIN</Link>
+            Una akaunti? <Link href={`/ingia?next=${encodeURIComponent(next)}`} className="tap font-extrabold text-pitch">Ingia kwa PIN</Link>
           </p>
         )}
         <p className="text-center text-[11px] text-muted">Ukijisajili unathibitisha una miaka 18 au zaidi.</p>

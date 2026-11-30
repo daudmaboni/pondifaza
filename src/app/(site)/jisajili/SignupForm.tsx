@@ -59,7 +59,7 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
         <SubmitButton disabled={code.length !== 6 || pin.length !== 4} pendingLabel="Inathibitisha…">Thibitisha</SubmitButton>
         <p className="text-center text-[13px] text-muted">
           Hujapata code?{" "}
-          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="font-extrabold text-pitch">Anza upya</Link>
+          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="tap font-extrabold text-pitch">Anza upya</Link>
         </p>
       </form>
     );

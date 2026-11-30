@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" className="font-display text-2xl font-extrabold">
               PONDI<span className="text-accent">FAZA</span> <span className="text-sm text-pitch-ink">admin{DEMO_MODE ? " · demo" : ""}</span>
             </Link>
-            <Link href="/" className="text-sm font-bold text-pitch-ink">Ona site →</Link>
+            <Link href="/" className="tap text-sm font-bold text-pitch-ink">Ona site →</Link>
           </div>
           <AdminTabs />
         </div>

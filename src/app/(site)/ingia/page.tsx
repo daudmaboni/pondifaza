@@ -24,7 +24,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <p className="text-sm text-ink-2">Weka namba yako na PIN uliyotengeneza ulipojisajili.</p>
         <LoginForm next={next} />
         <p className="text-center text-[13px] text-muted">
-          Huna akaunti? <Link href={`/jisajili?next=${encodeURIComponent(next)}`} className="font-extrabold text-pitch">Jisajili bure</Link>
+          Huna akaunti? <Link href={`/jisajili?next=${encodeURIComponent(next)}`} className="tap font-extrabold text-pitch">Jisajili bure</Link>
         </p>
       </main>
     </>

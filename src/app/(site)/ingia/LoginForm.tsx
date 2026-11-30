@@ -42,7 +42,7 @@ export function LoginForm({ next }: { next: string }) {
       {e.form && <p className="rounded-xl bg-lost-soft px-3 py-2 text-sm font-semibold text-lost">{e.form}</p>}
       <SubmitButton disabled={!normalizePhone(phone) || pin.length !== 4} pendingLabel="Inaingia…">Ingia</SubmitButton>
       <p className="text-center text-[13px] text-muted">
-        <Link href="/jisajili?mode=reset" className="font-extrabold text-pitch">Nimesahau PIN</Link>
+        <Link href="/jisajili?mode=reset" className="tap font-extrabold text-pitch">Nimesahau PIN</Link>
       </p>
     </form>
   );

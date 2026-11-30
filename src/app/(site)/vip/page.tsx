@@ -60,7 +60,7 @@ export default async function VipPage() {
               />
             ))}
           </div>
-          <Link href="/matokeo?t=vip" className="mt-3 inline-block text-[13px] font-bold text-accent">
+          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-[13px] font-bold text-accent">
             Ona kila mkeka wa VIP uliopita →
           </Link>
         </section>

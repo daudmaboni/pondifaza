@@ -85,3 +85,26 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Bigger finger target for small text links (Glide: 44px touch targets).
+ * Vertical padding with an equal negative margin grows the tap area without
+ * moving anything on screen.
+ */
+.tap {
+  padding-block: 12px;
+  margin-block: -12px;
+  padding-inline: 4px;
+  margin-inline: -4px;
+}
+
+/*
+ * Older phones (Chrome < 104, iOS < 14.5) don't know the separate `translate`
+ * property Tailwind uses, so give them the same moves with `transform`.
+ */
+@supports not (translate: 0) {
+  .-translate-y-1\/2 { transform: translateY(-50%); }
+  .-translate-y-full { transform: translateY(-100%); }
+  .translate-y-full { transform: translateY(100%); }
+  .translate-y-0 { transform: translateY(0); }
+}
