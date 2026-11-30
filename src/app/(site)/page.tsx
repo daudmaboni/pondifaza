@@ -100,7 +100,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="flex flex-col gap-4">
 
         {vip.length
-          ? vip.map((s, i) => <VipCard key={s.id} view={vipView(s, vipEntitled)} n={vip.length > 1 ? i + 1 : undefined} />)
+          ? vip.map((s, i) => <VipCard key={s.id} view={vipView(s, vipEntitled)} label={vip.length > 1 ? `${t.home.vipTitle[day.key]} #${i + 1}` : t.home.vipTitle[day.key]} />)
           : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 
         {day.key === "leo" && <RecordStrip r={record(last30)} />}
