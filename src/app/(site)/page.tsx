@@ -70,7 +70,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <p className="text-[13px] text-on-field-2">{t.home.slipsFor}</p>
           <h2 className="mt-0.5 font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] capitalize lg:mt-1 lg:text-[44px] lg:leading-none">{dayLabel(date, lang)}</h2>
         </div>
-        <nav className="mt-4 mb-[18px] flex rounded-full border border-white/[0.06] bg-white/[0.07] p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
+        <nav className="glass-track relative mt-4 mb-[18px] flex rounded-full p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
+          {/* Liquid-glass lens that slides to the chosen day. */}
+          <span
+            aria-hidden
+            className="glass-lens absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${DAYS.findIndex((x) => x.key === day.key) * 100}%)` }}
+          />
           {DAYS.map((x) => {
             const on = x.key === day.key;
             return (
@@ -79,8 +85,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 href={x.key === "leo" ? "/" : `/?d=${x.key}`}
                 scroll={false}
                 aria-current={on ? "page" : undefined}
-                className={`press flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors ${
-                  on ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.25)]" : "text-on-field-2 hover:text-white"
+                className={`press relative flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors duration-300 ${
+                  on ? "text-ink" : "text-on-field-2 hover:text-white"
                 }`}
               >
                 {t.home.days[x.key]}

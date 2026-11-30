@@ -24,7 +24,7 @@ export function LangSwitch({ tone = "dark", desktop = false }: { tone?: "dark" |
     });
   }
 
-  const wrap = tone === "dark" ? "bg-white/10" : "bg-ground";
+  const wrap = tone === "dark" ? "glass-track" : "bg-ground";
   const off = tone === "dark" ? "text-on-field-2" : "text-muted";
   return (
     <div role="group" aria-label={t.common.langSwitch} aria-busy={pending} className={`flex flex-none rounded-full p-[3px] ${desktop ? "" : "lg:hidden"} ${wrap} ${pending ? "opacity-70" : ""}`}>
@@ -36,7 +36,7 @@ export function LangSwitch({ tone = "dark", desktop = false }: { tone?: "dark" |
           aria-pressed={l === lang}
           lang={l}
           className={`press flex min-h-[34px] min-w-[38px] items-center justify-center rounded-full px-2 text-[12px] font-semibold uppercase ${
-            l === lang ? "bg-white text-ink shadow-sm" : off
+            l === lang ? "glass-lens text-ink" : off
           }`}
         >
           {l}

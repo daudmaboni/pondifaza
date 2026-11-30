@@ -87,6 +87,64 @@ body {
   color: #fff;
 }
 
+/*
+ * Liquid glass (iOS 26 style): translucent tint + blur + saturation, a bright
+ * specular edge on top and a soft shadow underneath. Content scrolling under
+ * the sticky header shows through, frosted.
+ */
+.glass-forest {
+  background-color: rgba(10, 28, 20, 0.88);
+  background-image:
+    radial-gradient(90% 120% at 100% 0%, rgba(46, 196, 128, 0.2), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgba(18, 138, 92, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px -14px rgba(10, 28, 20, 0.55);
+  color: #fff;
+}
+@media (min-width: 64rem) {
+  .glass-forest.forest-flat-lg {
+    background-color: var(--color-forest);
+    background-image: radial-gradient(70% 140% at 85% 100%, rgba(46, 196, 128, 0.14), transparent 65%);
+  }
+}
+
+/* A glass track for pills and segmented controls on a dark panel. */
+.glass-track {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* The selected "lens": bright glass that slides between options. */
+.glass-lens {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(236, 244, 239, 0.9));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 1px rgba(10, 28, 20, 0.08),
+    0 6px 16px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* Light glass for floating bars over the light page (bottom tab bar). */
+.glass-light {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.74));
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(13, 24, 19, 0.06),
+    0 12px 32px -10px rgba(13, 24, 19, 0.28);
+}
+
 /* The one highlight surface: teal-green gradient, white text. */
 .glow {
   background: linear-gradient(150deg, #0c5a42 0%, #14916a 52%, #4fcf98 100%);

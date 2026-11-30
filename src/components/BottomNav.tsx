@@ -21,9 +21,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t.nav.aria}
-      className="fixed inset-x-0 bottom-0 z-30 border-t lg:hidden border-line bg-white/90 backdrop-blur-xl pb-[max(env(safe-area-inset-bottom),10px)]"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),10px)] lg:hidden"
     >
-      <div className="mx-auto flex max-w-md px-2 pt-1">
+      <div className="glass-light pointer-events-auto mx-auto flex max-w-md rounded-full p-1.5">
         {NAV_ITEMS.map(({ href, label, Icon, match }) => {
           const on = match(path);
           return (
@@ -31,11 +31,11 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-                on ? "text-accent" : "text-muted"
+              className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${
+                on ? "bg-white/80 text-accent shadow-[inset_0_1px_0_#fff,0_2px_8px_-2px_rgba(13,24,19,0.18)]" : "text-ink-2"
               }`}
             >
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-won-soft" : ""}`}><Icon size={20} /></span>
+              <span className="flex h-6 items-center justify-center"><Icon size={20} /></span>
               {t.nav[label]}
             </Link>
           );
