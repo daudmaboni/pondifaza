@@ -40,7 +40,7 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
         <div className="ml-auto flex items-center gap-3">
           <LangSwitch desktop />
           {user ? (
-            <Link href="/akaunti" className="press flex h-11 items-center rounded-full soft-btn px-4 text-sm font-semibold">
+            <Link href="/akaunti" className={`press flex h-11 items-center rounded-full px-4 text-sm font-semibold ${user.vip ? "forest" : "soft-btn"}`}>
               {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
             </Link>
           ) : (

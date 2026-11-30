@@ -30,9 +30,11 @@
   --color-gold: #e0a800;
   --color-danger: #d92d2d;
 
-  /* VIP gem accent and the cream tag. */
-  --color-gem: #7c3aed;
-  --color-gem-soft: #f1ebfe;
+  /* VIP: deep emerald panels with gold. */
+  --color-gem: #fcd34d;
+  --color-gem-soft: rgba(252, 211, 77, 0.16);
+  --color-vsub: #a9cdbb;
+  --color-vip-green: #07402b;
   --color-tag: #fff3c4;
   --color-tag-ink: #8a5300;
 
@@ -94,24 +96,24 @@ body {
   }
 }
 
-/* VIP surface: a white card with a faint violet glow in the corner. */
-.vip-tint {
-  background-color: #fff;
+/* VIP surface: deep emerald with a faint gold glow, white text (option D). */
+.vip-tint,
+.forest {
+  background-color: #04261a;
   background-image:
-    radial-gradient(70% 120% at 100% 0%, rgba(124, 58, 237, 0.09), transparent 60%),
-    radial-gradient(50% 80% at 0% 100%, rgba(253, 224, 120, 0.12), transparent 70%);
-  color: var(--color-ink);
+    radial-gradient(80% 90% at 100% 0%, rgba(252, 211, 77, 0.12), transparent 60%),
+    linear-gradient(160deg, #04261a 0%, #07402b 55%, #0b5d3e 100%);
+  color: #fff;
 }
 .forest {
-  background-color: #fff;
-  background-image:
-    radial-gradient(70% 120% at 100% 0%, rgba(124, 58, 237, 0.09), transparent 60%),
-    radial-gradient(50% 80% at 0% 100%, rgba(253, 224, 120, 0.12), transparent 70%);
-  color: var(--color-ink);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 1px 2px rgba(20, 30, 50, 0.04),
-    0 14px 34px -18px rgba(20, 30, 50, 0.22);
+  box-shadow: 0 22px 44px -20px rgba(4, 38, 26, 0.6);
+}
+
+/* Gold button for VIP actions. */
+.btn-gold {
+  background: linear-gradient(180deg, #fde58a, #e0b23a);
+  color: #1d1604;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 18px -10px rgba(160, 110, 10, 0.7);
 }
 
 /* Segmented control track (Balance | Top Up | Withdraw). */
@@ -147,8 +149,7 @@ body {
   color: #fff;
 }
 .gem-chip {
-  background: linear-gradient(180deg, #f6f1ff, #ece4fd);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  background: rgba(252, 211, 77, 0.14);
 }
 
 /* White card, big radius, soft floating shadow (no hard border). */

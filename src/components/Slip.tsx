@@ -86,12 +86,12 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
 export function TicketStub({ count, total, copyText, dark = false }: { count: number; total: number; copyText: string; dark?: boolean }) {
   const t = useT();
   return (
-    <div className={`flex items-center justify-between gap-3 px-5 py-4 ${dark ? "vip-tint border-t border-line" : "border-t border-line bg-chalk/60"}`}>
+    <div className={`flex items-center justify-between gap-3 px-5 py-4 ${dark ? "vip-tint" : "border-t border-line bg-chalk/60"}`}>
       <div>
-        <div className={`text-[12px] text-muted`}>{t.slip.totalOdds(count)}</div>
-        <div className={`font-display text-[40px] leading-[1.05] font-medium tabular-nums text-ink`}>{odds(total)}</div>
+        <div className={`text-[12px] ${dark ? "text-vsub" : "text-muted"}`}>{t.slip.totalOdds(count)}</div>
+        <div className={`font-display text-[40px] leading-[1.05] font-medium tabular-nums ${dark ? "text-white" : "text-ink"}`}>{odds(total)}</div>
       </div>
-      <CopyButton text={copyText} />
+      <CopyButton text={copyText} gold={dark} />
     </div>
   );
 }

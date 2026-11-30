@@ -55,7 +55,7 @@ export async function TabHeader({
         <Link href="/" aria-label="PondiFaza" className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></Link>
         <LangSwitch />
         {user ? (
-          <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full soft-btn px-3 text-sm font-semibold whitespace-nowrap sm:px-4">
+          <Link href="/akaunti" className={`press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full px-3 text-sm font-semibold whitespace-nowrap sm:px-4 ${user.vip ? "forest" : "soft-btn"}`}>
             {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
           </Link>
         ) : (

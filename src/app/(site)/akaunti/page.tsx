@@ -54,9 +54,9 @@ export default async function Account() {
           {vipEnd ? (
             <>
               <p className="font-display text-3xl font-medium">{t.account.active}</p>
-              <p className="text-sm text-muted">{t.account.until(longDate(vipEnd, lang), daysLeft)}</p>
+              <p className="text-sm text-vsub">{t.account.until(longDate(vipEnd, lang), daysLeft)}</p>
               {daysLeft <= 3 && (
-                <Link href="/vip" className="press mt-3 flex h-12 items-center justify-center rounded-full bg-accent font-semibold text-white">
+                <Link href="/vip" className="press mt-3 flex h-12 items-center justify-center rounded-full btn-gold font-semibold">
                   {t.account.addDays}
                 </Link>
               )}

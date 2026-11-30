@@ -44,19 +44,19 @@ export default async function VipPage() {
         )}
 
         <section className="forest rounded-[24px] p-5">
-          <div className="flex items-center gap-3"><GemChip size={40} /><p className="text-[14px] font-semibold text-ink-2">{t.vip.recordTitle}</p></div>
+          <div className="flex items-center gap-3"><GemChip size={40} /><p className="text-[14px] font-semibold text-vsub">{t.vip.recordTitle}</p></div>
           {r.total === 0 ? (
-            <p className="mt-2 text-[15px] leading-snug text-on-field">
-              <strong className="font-display text-[26px] leading-tight font-medium text-ink">{t.record.emptyTitle}</strong><br />
+            <p className="mt-2 text-[15px] leading-snug text-vsub">
+              <strong className="font-display text-[26px] leading-tight font-medium text-white">{t.record.emptyTitle}</strong><br />
               {t.record.emptyBody}
             </p>
           ) : (
             <>
               <div className="mt-2 flex items-baseline gap-2.5">
-                <p className="font-display text-[52px] leading-none text-won">
-                  {r.won}<span className="text-[32px] text-on-field-2">/{r.total}</span>
+                <p className="font-display text-[52px] leading-none text-gem">
+                  {r.won}<span className="text-[32px] text-vsub">/{r.total}</span>
                 </p>
-                <p className="text-sm leading-snug text-on-field">
+                <p className="text-sm leading-snug text-vsub">
                   {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-gem">{avgOdds.toFixed(2)}</strong>
                 </p>
               </div>
@@ -64,14 +64,14 @@ export default async function VipPage() {
                 {r.days.map((d, i) => (
                   <span
                     key={d.date}
-                    className={`flex-1 rounded-full ${d.status === "won" ? "bg-won" : d.status === "lost" ? "bg-lost" : "bg-line"}`}
+                    className={`flex-1 rounded-full ${d.status === "won" ? "bg-gem" : d.status === "lost" ? "bg-lost" : "bg-white/20"}`}
                     style={{ height: d.status === "won" ? 16 + ((i * 7) % 14) : d.status === "lost" ? 10 : 6 }}
                   />
                 ))}
               </div>
             </>
           )}
-          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-sm font-semibold text-ink">
+          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-sm font-semibold text-gem">
             {t.vip.seeAll} →
           </Link>
         </section>

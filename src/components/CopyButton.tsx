@@ -8,8 +8,8 @@ import { useT } from "./LangProvider";
  * "Imenakiliwa ✓" in green for 2 s, or "Imeshindikana" in red.
  */
 export function CopyButton({
-  text, label, className = "",
-}: { text: string; label?: string; className?: string }) {
+  text, label, className = "", gold = false,
+}: { text: string; label?: string; className?: string; gold?: boolean }) {
   const t = useT();
   const [state, setState] = useState<"idle" | "ok" | "fail">("idle");
 
@@ -24,7 +24,7 @@ export function CopyButton({
   }
 
   const look =
-    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : "bg-accent text-white";
+    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : gold ? "btn-gold" : "bg-accent text-white";
   return (
     <button
       type="button"

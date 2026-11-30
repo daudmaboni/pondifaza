@@ -38,7 +38,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
             <span className="rounded-full bg-gem-soft px-2.5 py-1 text-[11px] font-semibold text-gem">VIP</span>
             <span className="font-semibold">{t.plans[planId].name} · {t.pay.days(plan.days)}</span>
           </span>
-          <span className="font-display text-2xl text-won tabular-nums">{tzs(plan.priceTzs)}</span>
+          <span className="font-display text-2xl text-gem tabular-nums">{tzs(plan.priceTzs)}</span>
         </div>
         <Link href="/vip" className="-mt-1 text-right text-xs font-semibold text-pitch">{t.pay.changePass}</Link>
 
