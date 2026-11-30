@@ -248,3 +248,12 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
 }
+
+/* Admin market picker sheet: rises from the bottom, sinks back on close. */
+.mp-fade-in { animation: mp-fade 180ms ease-out both; }
+.mp-fade-out { animation: mp-fade 180ms ease-in reverse both; }
+.mp-sheet-in { animation: mp-rise 240ms var(--ease-out-soft) both; }
+.mp-sheet-out { animation: mp-rise 180ms ease-in reverse both; }
+@keyframes mp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mp-rise { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mp-fade-in, .mp-fade-out, .mp-sheet-in, .mp-sheet-out { animation-duration: 1ms; } }

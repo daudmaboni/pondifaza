@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { publishSlip } from "@/app/actions/admin";
 import type { Fixture } from "@/lib/types";
 import { PRESETS, type OddsBook } from "@/lib/presets";
-import { selectionLabel } from "@/lib/format";
 import { inputCls } from "../ui";
+import { MarketPicker } from "./MarketPicker";
 
 /** book: odds from the API ("loading" while fetching, null = none). auto: odds box still holds the API price. */
 type Draft = { fixture: Fixture; preset: string; odds: string; book: OddsBook | null | "loading" | "error"; auto: boolean };
@@ -54,7 +54,9 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
   }
 
   function add(f: Fixture) {
-    setPicks((all) => [...all, { fixture: f, preset: "1x2:home", odds: "", book: "loading", auto: true }]);
+    let preset = "1x2:home";
+    try { const last = localStorage.getItem("pf:lastMarket"); if (last && PRESETS.some((x) => x.key === last)) preset = last; } catch {}
+    setPicks((all) => [...all, { fixture: f, preset, odds: "", book: "loading", auto: true }]);
     fetch(`/api/admin/odds?fixture=${f.id}`)
       .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.json()).error))))
       .then((d: { book: OddsBook | null }) =>
@@ -117,17 +119,14 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
                 <OddsHint d={p} />
               </span>
               <label className="sr-only" htmlFor={`m${i}`}>Soko</label>
-              <select id={`m${i}`} value={p.preset} onChange={(e) => {
-                const preset = e.target.value;
+              <MarketPicker id={`m${i}`} fixture={p.fixture} value={p.preset} book={p.book} onChange={(preset) => {
+                try { localStorage.setItem("pf:lastMarket", preset); } catch {}
                 update(p.fixture.id, (x) => {
                   // Keep a number the admin typed; otherwise show the API price for the new market.
                   const api = priceFor(x.book, preset);
                   return x.auto || !x.odds ? { ...x, preset, odds: api, auto: true } : { ...x, preset };
                 });
-              }}
-                className="h-11 rounded-full border-[1.5px] border-[#C9D2CC] bg-card px-3 text-sm font-semibold outline-pitch">
-                {PRESETS.map((o) => <option key={o.key} value={o.key}>{selectionLabel(o.sel, p.fixture.home, p.fixture.away)}</option>)}
-              </select>
+              }} />
               <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
               <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
                 onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
