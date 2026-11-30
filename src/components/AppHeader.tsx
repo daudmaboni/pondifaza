@@ -36,13 +36,17 @@ const headerUser = cache(async () => {
  * place and size. On computers the brand row lives in DesktopNav, so it is hidden here.
  * `aside` sits to the right of the title (e.g. the Free | VIP switch); `children` goes
  * under the title on phones and to the right of it on computers (e.g. the day tabs).
+ * `bare` drops SW | EN and Sign up / your name from the brand row — for Account, which
+ * already has both on the page itself.
  */
 export async function TabHeader({
   eyebrow,
   title,
   aside,
   children,
+  bare = false,
 }: {
+  bare?: boolean;
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   aside?: React.ReactNode;
@@ -53,8 +57,8 @@ export async function TabHeader({
     <HeaderShell>
       <div className="flex items-center justify-between gap-2 lg:hidden">
         <Link href="/" aria-label="PondiFaza" className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></Link>
-        <LangSwitch />
-        {user ? (
+        {!bare && <LangSwitch />}
+        {bare ? null : user ? (
           <Link href="/akaunti" className={`press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full px-3 text-sm font-semibold whitespace-nowrap sm:px-4 ${user.vip ? "forest" : "soft-btn"}`}>
             {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
           </Link>

@@ -124,7 +124,7 @@ body {
  * Top bar: no panel, just the page, frosted when content scrolls under it.
  */
 .glass-forest {
-  background-color: rgba(236, 240, 245, 0.82);
+  background-color: rgba(233, 237, 242, 0.82); /* same as --color-ground, so no band under the title */
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   color: var(--color-ink);
