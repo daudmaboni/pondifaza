@@ -5,25 +5,32 @@ import { CheckIcon, ClockIcon } from "@/components/icons";
 import { requireUser, vipUntil } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { longDate } from "@/lib/format";
-import { PLANS, SUPPORT_WHATSAPP } from "@/lib/config";
+import { SUPPORT_WHATSAPP } from "@/lib/config";
 import { AutoRefresh } from "./AutoRefresh";
+import { getLang } from "@/lib/lang";
+import { dict } from "@/lib/i18n";
+import { getT } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Hali ya malipo" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).meta.payStatus };
+}
 
 export default async function PaymentStatus() {
   const user = await requireUser("/lipa/hali");
+  const lang = await getLang();
+  const t = dict[lang];
   const [payment, vipEnd] = await Promise.all([getStore().latestPayment(user.id), vipUntil(user)]);
 
   return (
     <>
       <AppHeader sticky={false}>
-        <h1 className="pb-4 font-display text-2xl font-extrabold">HALI YA MALIPO</h1>
+        <h1 className="pb-4 font-display text-2xl font-extrabold">{t.payStatus.title}</h1>
       </AppHeader>
       <main className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 pt-8 text-center">
         {!payment && (
           <>
-            <p className="text-sm text-ink-2">Bado hujatuma malipo.</p>
-            <Link href="/vip" className="press rounded-2xl bg-accent px-6 py-4 font-extrabold">Chagua pasi ya VIP</Link>
+            <p className="text-sm text-ink-2">{t.payStatus.none}</p>
+            <Link href="/vip" className="press rounded-2xl bg-accent px-6 py-4 font-extrabold">{t.payStatus.choosePass}</Link>
           </>
         )}
 
@@ -32,10 +39,9 @@ export default async function PaymentStatus() {
             {/* Waiting should say something and keep checking by itself (Glide: never wait in silence). */}
             <AutoRefresh seconds={20} />
             <span className="flex size-[84px] items-center justify-center rounded-full bg-[#FFF4C2] text-[#B88A00]"><ClockIcon size={40} /></span>
-            <h2 className="font-display text-3xl font-extrabold">TUNATHIBITISHA MALIPO</h2>
+            <h2 className="font-display text-3xl font-extrabold">{t.payStatus.checking}</h2>
             <p className="max-w-[300px] text-sm leading-relaxed text-ink-2">
-              Muamala <strong>{payment.reference}</strong> ({PLANS[payment.plan].name}) umepokelewa. VIP inafunguka mara tu tukithibitisha,
-              kwa kawaida ndani ya dakika chache. Ukurasa huu unajisasisha wenyewe.
+              {t.payStatus.pendingA} <strong>{payment.reference}</strong>{t.payStatus.pendingB(t.plans[payment.plan].name)}
             </p>
           </>
         )}
@@ -43,31 +49,31 @@ export default async function PaymentStatus() {
         {payment?.status === "paid" && vipEnd && (
           <>
             <span className="flex size-[84px] items-center justify-center rounded-full bg-won-soft text-won"><CheckIcon size={40} /></span>
-            <h2 className="font-display text-3xl font-extrabold">KARIBU VIP, {user.name.split(" ")[0].toUpperCase()}</h2>
+            <h2 className="font-display text-3xl font-extrabold">{t.payStatus.welcome(user.name.split(" ")[0].toUpperCase())}</h2>
             <div className="flex w-full justify-between rounded-[14px] bg-card px-3.5 py-3 text-sm">
-              <span className="text-muted">VIP inatumika mpaka</span><strong>{longDate(vipEnd)}</strong>
+              <span className="text-muted">{t.payStatus.activeUntil}</span><strong>{longDate(vipEnd, lang)}</strong>
             </div>
             <Link href="/" className="press flex h-[54px] w-full items-center justify-center rounded-2xl bg-pitch font-extrabold text-white">
-              Ona mkeka wa leo
+              {t.payStatus.seeToday}
             </Link>
           </>
         )}
 
         {payment?.status === "rejected" && (
           <>
-            <h2 className="font-display text-3xl font-extrabold text-lost">MALIPO HAYAJATHIBITISHWA</h2>
+            <h2 className="font-display text-3xl font-extrabold text-lost">{t.payStatus.rejectedTitle}</h2>
             <p className="max-w-[300px] text-sm text-ink-2">
-              Muamala <strong>{payment.reference}</strong>: {payment.note || "hatukuuona kwenye malipo yetu."}
+              {t.payStatus.rejectedA} <strong>{payment.reference}</strong>: {payment.note || t.payStatus.rejectedDefault}
             </p>
             <Link href={`/lipa?plan=${payment.plan}`} className="press flex h-[54px] w-full items-center justify-center rounded-2xl bg-accent font-extrabold">
-              Weka namba ya muamala tena
+              {t.payStatus.retry}
             </Link>
           </>
         )}
 
         {SUPPORT_WHATSAPP && (
           <a href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}`} className="mt-2 text-[13px] font-bold text-pitch">
-            Msaada? Wasiliana nasi
+            {t.payStatus.help}
           </a>
         )}
       </main>

@@ -6,6 +6,7 @@ import { requestCode, verifyCode, type AuthState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CheckIcon } from "@/components/icons";
 import { maskPhone, normalizePhone } from "@/lib/format";
+import { useT } from "@/components/LangProvider";
 
 const input =
   "h-[54px] w-full rounded-xl border-[1.5px] border-[#C9D2CC] bg-card px-4 text-[17px] font-semibold outline-pitch aria-[invalid=true]:border-danger";
@@ -16,6 +17,7 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
 
 /** Two steps: details → SMS code + new PIN. Also used for "forgot PIN" (mode=reset). */
 export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: string }) {
+  const t = useT();
   const [details, sendCode] = useActionState<AuthState, FormData>(requestCode, { step: "details" });
   const [verify, submitCode] = useActionState<AuthState, FormData>(verifyCode, { step: "code" });
   const [name, setName] = useState("");
@@ -35,31 +37,31 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
         <input type="hidden" name="phone" value={details.phone} />
         <input type="hidden" name="name" value={details.name ?? ""} />
         <p className="text-sm text-ink-2">
-          Weka code tuliyotuma kwa <strong>{maskPhone(details.phone!)}</strong>, kisha tengeneza PIN ya kuingia kwenye simu hii.
+          {t.signup.codeIntroA} <strong>{maskPhone(details.phone!)}</strong>{t.signup.codeIntroB}
         </p>
         {details.demoCode && (
           <p className="rounded-xl bg-[#FFF4C2] px-3 py-2 text-sm">
-            Majaribio: hakuna SMS halisi. Code yako ni <strong className="font-mono text-base">{details.demoCode}</strong>
+            {t.signup.demoCode} <strong className="font-mono text-base">{details.demoCode}</strong>
           </p>
         )}
         <div>
-          <label htmlFor="code" className="mb-1.5 block text-[13px] font-bold text-ink-2">Code ya SMS (tarakimu 6)</label>
+          <label htmlFor="code" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.codeLabel}</label>
           <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={Boolean(errs.code)} aria-describedby="code-err"
             className={`${input} text-center tracking-[10px]`} placeholder="••••••" />
           <FieldError id="code-err" msg={errs.code} />
         </div>
         <div>
-          <label htmlFor="pin" className="mb-1.5 block text-[13px] font-bold text-ink-2">PIN mpya (tarakimu 4)</label>
+          <label htmlFor="pin" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.newPinLabel}</label>
           <input id="pin" name="pin" type="password" inputMode="numeric" maxLength={4} value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} aria-invalid={Boolean(errs.pin)} aria-describedby="pin-err"
             className={`${input} text-center tracking-[14px]`} placeholder="••••" />
           <FieldError id="pin-err" msg={errs.pin} />
         </div>
-        <SubmitButton disabled={code.length !== 6 || pin.length !== 4} pendingLabel="Inathibitisha…">Thibitisha</SubmitButton>
+        <SubmitButton disabled={code.length !== 6 || pin.length !== 4} pendingLabel={t.signup.confirming}>{t.signup.confirm}</SubmitButton>
         <p className="text-center text-[13px] text-muted">
-          Hujapata code?{" "}
-          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="tap font-extrabold text-pitch">Anza upya</Link>
+          {t.signup.noCode}{" "}
+          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="tap font-extrabold text-pitch">{t.signup.restart}</Link>
         </p>
       </form>
     );
@@ -71,17 +73,17 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
       <input type="hidden" name="mode" value={mode} />
       {mode === "signup" && (
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-[13px] font-bold text-ink-2">Jina lako</label>
+          <label htmlFor="name" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.nameLabel}</label>
           <div className="relative">
             <input id="name" name="name" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)}
-              aria-invalid={Boolean(errs.name)} aria-describedby="name-err" className={input} placeholder="Mf. Juma" />
+              aria-invalid={Boolean(errs.name)} aria-describedby="name-err" className={input} placeholder={t.signup.namePlaceholder} />
             {nameOk && <CheckIcon size={18} className="absolute top-1/2 right-4 -translate-y-1/2 text-won" />}
           </div>
           <FieldError id="name-err" msg={errs.name} />
         </div>
       )}
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-bold text-ink-2">Namba ya simu</label>
+        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.common.phoneLabel}</label>
         <div className="relative">
           <input id="phone" name="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
             aria-invalid={Boolean(errs.phone)} aria-describedby="phone-err" className={input} placeholder="0712 345 678" />
@@ -90,7 +92,7 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
         <FieldError id="phone-err" msg={errs.phone} />
       </div>
       {errs.form && <p className="rounded-xl bg-lost-soft px-3 py-2 text-sm font-semibold text-lost">{errs.form}</p>}
-      <SubmitButton disabled={!nameOk || !phoneOk} pendingLabel="Inatuma code…">Tuma code kwa SMS</SubmitButton>
+      <SubmitButton disabled={!nameOk || !phoneOk} pendingLabel={t.signup.sendingCode}>{t.signup.sendCode}</SubmitButton>
     </form>
   );
 }

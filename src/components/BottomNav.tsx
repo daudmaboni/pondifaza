@@ -3,21 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BallIcon, ChartIcon, CrownIcon, UserIcon } from "./icons";
+import { useT } from "./LangProvider";
+import type { Dict } from "@/lib/i18n";
 
 // Bottom menu: the thumb zone on a phone (Glide: design for the thumb).
 // Pages opened from a tab keep that tab lit (e.g. /lipa keeps VIP lit).
 const ITEMS = [
-  { href: "/", label: "Leo", Icon: BallIcon, match: (p: string) => p === "/" },
-  { href: "/vip", label: "VIP", Icon: CrownIcon, match: (p: string) => p.startsWith("/vip") || p.startsWith("/lipa") },
-  { href: "/matokeo", label: "Matokeo", Icon: ChartIcon, match: (p: string) => p.startsWith("/matokeo") || p.startsWith("/jinsi") },
-  { href: "/akaunti", label: "Akaunti", Icon: UserIcon, match: (p: string) => ["/akaunti", "/ingia", "/jisajili"].some((x) => p.startsWith(x)) },
-];
+  { href: "/", label: "today", Icon: BallIcon, match: (p: string) => p === "/" },
+  { href: "/vip", label: "vip", Icon: CrownIcon, match: (p: string) => p.startsWith("/vip") || p.startsWith("/lipa") },
+  { href: "/matokeo", label: "results", Icon: ChartIcon, match: (p: string) => p.startsWith("/matokeo") || p.startsWith("/jinsi") },
+  { href: "/akaunti", label: "account", Icon: UserIcon, match: (p: string) => ["/akaunti", "/ingia", "/jisajili"].some((x) => p.startsWith(x)) },
+] satisfies { label: keyof Omit<Dict["nav"], "aria">; [k: string]: unknown }[];
 
 export function BottomNav() {
   const path = usePathname();
+  const t = useT();
   return (
     <nav
-      aria-label="Menyu"
+      aria-label={t.nav.aria}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[max(env(safe-area-inset-bottom),10px)]"
     >
       <div className="mx-auto flex max-w-md px-2 pt-1">
@@ -33,7 +36,7 @@ export function BottomNav() {
               }`}
             >
               <Icon size={22} />
-              {label}
+              {t.nav[label]}
             </Link>
           );
         })}

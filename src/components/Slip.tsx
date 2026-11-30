@@ -1,4 +1,9 @@
+"use client";
+
 import type { Pick, Slip } from "@/lib/types";
+import type { Lang } from "@/lib/i18n";
+import { dict } from "@/lib/i18n";
+import { useLang, useT } from "./LangProvider";
 import { odds, selectionLabel, timeHM } from "@/lib/format";
 import { totalOdds } from "@/lib/settle";
 import { CopyButton } from "./CopyButton";
@@ -23,14 +28,16 @@ export function TeamBadge({ name }: { name: string }) {
   );
 }
 
-export function slipText(slip: Slip) {
+export function slipText(slip: Slip, lang: Lang = "sw") {
+  const t = dict[lang].slip;
   const lines = slip.picks.map(
-    (p) => `${p.home} vs ${p.away} (${timeHM(p.kickoffAt)}) — ${selectionLabel(p.selection, p.home, p.away)} @ ${odds(p.odds)}`,
+    (p) => `${p.home} vs ${p.away} (${timeHM(p.kickoffAt)}) — ${selectionLabel(p.selection, p.home, p.away, lang)} @ ${odds(p.odds)}`,
   );
-  return `PondiFaza · Mkeka wa ${slip.date}\n${lines.join("\n")}\nOdds jumla: ${odds(totalOdds(slip.picks))}`;
+  return `${t.textHeader(slip.date)}\n${lines.join("\n")}\n${t.textTotal}: ${odds(totalOdds(slip.picks))}`;
 }
 
 function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
+  const lang = useLang();
   return (
     <li className="flex flex-col gap-2.5 border-b border-[#EEF1EF] px-4 py-3">
       <div className="flex justify-between text-[11px] font-bold tracking-wide text-muted uppercase">
@@ -49,7 +56,7 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
         )}
         <div className="flex min-w-[118px] flex-col overflow-hidden rounded-[10px] border-[1.5px] border-pitch">
           <div className="bg-pitch px-2 py-1.5 text-center text-[11px] font-bold leading-tight text-white">
-            {selectionLabel(p.selection, p.home, p.away)}
+            {selectionLabel(p.selection, p.home, p.away, lang)}
           </div>
           <div className="flex items-center justify-center gap-1.5 bg-accent py-0.5">
             <span className="font-display text-2xl font-extrabold">{odds(p.odds)}</span>
@@ -62,30 +69,33 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
 }
 
 /** The free slip as a betting coupon: green pick box, yellow odds pill, green total bar. */
-export function SlipCard({ slip, label = "MKEKA WA LEO" }: { slip: Slip; label?: string }) {
+export function SlipCard({ slip, label }: { slip: Slip; label?: string }) {
+  const t = useT();
+  const lang = useLang();
+  label ??= t.home.slipTitle.leo;
   const settled = slip.status !== "pending";
   return (
     <section className="reveal overflow-hidden rounded-2xl bg-card shadow-[0_1px_0_#D5DCD7]" aria-label={label}>
       <div className="flex items-center justify-between border-b border-[#EEF1EF] px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="rounded-md bg-won px-2 py-1 text-[11px] font-extrabold text-white">BURE</span>
+          <span className="rounded-md bg-won px-2 py-1 text-[11px] font-extrabold text-white">{t.slip.free}</span>
           <h2 className="font-display text-[21px] font-extrabold">{label}</h2>
         </div>
         {settled ? (
           <ResultBadge state={slip.status} />
         ) : (
           <p className="text-right text-[11px] leading-tight text-muted">
-            Imewekwa {timeHM(slip.publishedAt)}<br />kabla ya mechi
+            {t.slip.posted(timeHM(slip.publishedAt))}<br />{t.slip.beforeKickoff}
           </p>
         )}
       </div>
       <ul>{slip.picks.map((p) => <PickRow key={p.id} p={p} showResult={settled || p.state !== "pending"} />)}</ul>
       <div className="flex items-center justify-between bg-pitch px-4 py-3 text-white">
         <div>
-          <div className="text-xs opacity-80">Odds jumla · mechi {slip.picks.length}</div>
+          <div className="text-xs opacity-80">{t.slip.totalOdds(slip.picks.length)}</div>
           <div className="font-display text-4xl leading-none font-extrabold text-accent">{odds(totalOdds(slip.picks))}</div>
         </div>
-        <CopyButton text={slipText(slip)} />
+        <CopyButton text={slipText(slip, lang)} />
       </div>
     </section>
   );

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LangSwitch } from "./LangSwitch";
 
 /**
  * Green top bar. On phones it slides away while scrolling down and comes back
  * on scroll up, so the slip gets the screen (Glide rule 9: give the page back).
  */
-export function AppHeader({ children, sticky = true }: { children: React.ReactNode; sticky?: boolean }) {
+/** `langSwitch` puts the SW | EN pill top-right; pages that need that spot place it themselves. */
+export function AppHeader({ children, sticky = true, langSwitch = true }: { children: React.ReactNode; sticky?: boolean; langSwitch?: boolean }) {
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
 
@@ -28,7 +30,14 @@ export function AppHeader({ children, sticky = true }: { children: React.ReactNo
         hidden ? "-translate-y-full" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),14px)]">{children}</div>
+      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),14px)]">
+        {langSwitch ? (
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">{children}</div>
+            <div className="pt-[5px]"><LangSwitch /></div>
+          </div>
+        ) : children}
+      </div>
     </header>
   );
 }

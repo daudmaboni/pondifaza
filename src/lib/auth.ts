@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
+import { getT } from "./lang";
 import { getStore } from "./store";
 import { DEMO_MODE, OTP_MAX_ATTEMPTS, OTP_MINUTES, SESSION_DAYS } from "./config";
 import { sendSms, smsConfigured } from "./sms";
@@ -85,10 +86,11 @@ function hashCode(phone: string, code: string) {
 export type OtpSendResult = { ok: true; demoCode?: string } | { ok: false; error: string };
 
 export async function sendOtp(phone: string): Promise<OtpSendResult> {
+  const t = await getT();
   const store = getStore();
   const existing = await store.getOtp(phone);
   if (existing && Date.now() - new Date(existing.sentAt).getTime() < 60_000) {
-    return { ok: false, error: "Subiri dakika 1 kabla ya kuomba code nyingine." };
+    return { ok: false, error: t.errors.waitCode };
   }
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await store.saveOtp({
@@ -96,24 +98,25 @@ export async function sendOtp(phone: string): Promise<OtpSendResult> {
     expiresAt: new Date(Date.now() + OTP_MINUTES * 60_000).toISOString(),
   });
   if (!smsConfigured && !DEMO_MODE) {
-    return { ok: false, error: "Huduma ya SMS haijawekwa. Wasiliana na msaada." };
+    return { ok: false, error: t.errors.smsOff };
   }
-  await sendSms(phone, `PondiFaza: code yako ni ${code}. Inaisha baada ya dakika ${OTP_MINUTES}. Usimpe mtu yeyote.`);
+  await sendSms(phone, t.sms.code(code, OTP_MINUTES));
   // In demo mode there is no real SMS, so the code is shown on screen instead.
   return smsConfigured ? { ok: true } : { ok: true, demoCode: code };
 }
 
 export async function checkOtp(phone: string, code: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const t = await getT();
   const store = getStore();
   const otp = await store.getOtp(phone);
-  if (!otp) return { ok: false, error: "Omba code mpya." };
-  if (new Date(otp.expiresAt) < new Date()) return { ok: false, error: "Code imeisha muda. Omba mpya." };
-  if (otp.attempts >= OTP_MAX_ATTEMPTS) return { ok: false, error: "Umejaribu mara nyingi. Omba code mpya." };
+  if (!otp) return { ok: false, error: t.errors.requestNewCode };
+  if (new Date(otp.expiresAt) < new Date()) return { ok: false, error: t.errors.codeExpired };
+  if (otp.attempts >= OTP_MAX_ATTEMPTS) return { ok: false, error: t.errors.codeTooMany };
   const a = Buffer.from(otp.codeHash, "hex");
   const b = Buffer.from(hashCode(phone, code), "hex");
   if (a.length !== b.length || !timingSafeEqual(a, b)) {
     await store.bumpOtpAttempts(phone);
-    return { ok: false, error: "Code si sahihi." };
+    return { ok: false, error: t.errors.codeWrong };
   }
   await store.deleteOtp(phone);
   return { ok: true };

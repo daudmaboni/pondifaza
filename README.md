@@ -2,7 +2,7 @@
 
 Mobile-first football tips site for Tanzania. It posts a free slip (mkeka) every day, sells VIP passes paid by mobile money, and settles every result automatically from live scores. Losses stay visible.
 
-Everything is in Kiswahili for customers; code and comments are in English.
+Customers can switch between Kiswahili (default) and English with the SW | EN pill; the choice is saved in a cookie. All customer text lives in `src/lib/i18n.ts`. The admin panel stays in Kiswahili. Code and comments are in English.
 
 ## Run it (2 minutes, no accounts needed)
 

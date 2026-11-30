@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AppHeader } from "@/components/AppHeader";
+import { LangSwitch } from "@/components/LangSwitch";
 import { ChevronIcon } from "@/components/icons";
 import { ResultBadge } from "@/components/ResultBadge";
 import { getStore } from "@/lib/store";
@@ -10,13 +11,17 @@ import { totalOdds } from "@/lib/settle";
 import { record, winRate } from "@/lib/views";
 import type { Slip, Tier } from "@/lib/types";
 import { RememberTier } from "./RememberTier";
+import { getLang, getT } from "@/lib/lang";
+import { dict } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Matokeo" };
-
-const WEEK = ["Jtt", "Jnn", "Jtn", "Alh", "Iju", "Jmo", "Jpi"];
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).meta.results };
+}
 
 export default async function Results({ searchParams }: { searchParams: Promise<{ t?: string; m?: string }> }) {
   const sp = await searchParams;
+  const lang = await getLang();
+  const t = dict[lang];
   // Reopen on the tab used last (Glide rule 5): URL first, then the saved choice.
   const saved = (await cookies()).get("pf_results_tier")?.value;
   const tier: Tier = (sp.t ?? saved) === "vip" ? "vip" : "free";
@@ -44,26 +49,27 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     }),
   ];
 
-  const q = (t: Tier, mm = month) => `/matokeo?t=${t}${mm !== today.slice(0, 7) ? `&m=${mm}` : ""}`;
+  const q = (tt: Tier, mm = month) => `/matokeo?t=${tt}${mm !== today.slice(0, 7) ? `&m=${mm}` : ""}`;
 
   return (
     <>
       <RememberTier tier={tier} />
-      <AppHeader>
-        <div className="flex items-center justify-between pb-3.5">
-          <h1 className="font-display text-[26px] font-extrabold">MATOKEO</h1>
-          <nav className="flex rounded-xl bg-pitch-2 p-[3px]" aria-label="Aina ya mkeka">
-            {(["free", "vip"] as const).map((t) => (
+      <AppHeader langSwitch={false}>
+        <div className="flex items-center justify-between gap-2 pb-3.5">
+          <h1 className="mr-auto font-display text-[26px] font-extrabold">{t.results.title}</h1>
+          <LangSwitch />
+          <nav className="flex flex-none rounded-xl bg-pitch-2 p-[3px]" aria-label={t.results.tierAria}>
+            {(["free", "vip"] as const).map((tt) => (
               <Link
-                key={t}
-                href={q(t)}
+                key={tt}
+                href={q(tt)}
                 scroll={false}
-                aria-current={t === tier ? "page" : undefined}
-                className={`press flex min-h-[38px] items-center rounded-[9px] px-4 text-[13px] font-extrabold ${
-                  t === tier ? "bg-accent text-vip" : "text-pitch-ink"
+                aria-current={tt === tier ? "page" : undefined}
+                className={`press flex min-h-[34px] items-center rounded-[9px] px-3 text-[13px] font-extrabold ${
+                  tt === tier ? "bg-accent text-vip" : "text-pitch-ink"
                 }`}
               >
-                {t === "free" ? "Bure" : "VIP"}
+                {tt === "free" ? t.results.free : "VIP"}
               </Link>
             ))}
           </nav>
@@ -73,10 +79,10 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
         <section className="grid grid-cols-4 gap-1.5">
           {[
-            { label: "Mikeka", v: r.total, cls: "" },
-            { label: "Imeshinda", v: r.won, cls: "text-won" },
-            { label: "Imeliwa", v: r.lost, cls: "text-lost" },
-            { label: "Void", v: r.void, cls: "text-muted" },
+            { label: t.results.stats.slips, v: r.total, cls: "" },
+            { label: t.results.stats.won, v: r.won, cls: "text-won" },
+            { label: t.results.stats.lost, v: r.lost, cls: "text-lost" },
+            { label: t.results.stats.void, v: r.void, cls: "text-muted" },
           ].map((s) => (
             <div key={s.label} className="rounded-[14px] bg-card px-2 py-2.5 text-center">
               <p className={`font-display text-[28px] leading-tight font-extrabold ${s.cls}`}>{s.v}</p>
@@ -87,21 +93,21 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
         <section className="rounded-2xl bg-card p-4">
           <div className="mb-2.5 flex items-center justify-between">
-            <Link href={q(tier, prev)} aria-label="Mwezi uliopita" className="press flex size-10 items-center justify-center rounded-lg bg-ground">
+            <Link href={q(tier, prev)} aria-label={t.results.prevMonth} className="press flex size-10 items-center justify-center rounded-lg bg-ground">
               <ChevronIcon size={18} className="rotate-90" />
             </Link>
             <div className="text-center">
-              <h2 className="font-display text-xl font-extrabold">{monthName(m - 1).toUpperCase()} {y}</h2>
-              <p className="text-xs text-muted">Ushindi <strong className="text-ink">{winRate(r)}%</strong> (void hazihesabiwi)</p>
+              <h2 className="font-display text-xl font-extrabold">{monthName(m - 1, lang).toUpperCase()} {y}</h2>
+              <p className="text-xs text-muted">{t.results.winRate} <strong className="text-ink">{winRate(r)}%</strong> {t.results.voidNote}</p>
             </div>
             {next <= today.slice(0, 7) ? (
-              <Link href={q(tier, next)} aria-label="Mwezi ujao" className="press flex size-10 items-center justify-center rounded-lg bg-ground">
+              <Link href={q(tier, next)} aria-label={t.results.nextMonth} className="press flex size-10 items-center justify-center rounded-lg bg-ground">
                 <ChevronIcon size={18} className="-rotate-90" />
               </Link>
             ) : <span className="size-10" />}
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {WEEK.map((w) => <span key={w} className="pb-0.5 text-center text-[10px] font-bold text-[#7A8780]">{w}</span>)}
+            {t.date.weekShort.map((w) => <span key={w} className="pb-0.5 text-center text-[10px] font-bold text-[#7A8780]">{w}</span>)}
             {cells.map((c, i) => {
               if (!c) return <span key={`e${i}`} />;
               const st = c.slip?.status;
@@ -117,11 +123,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </div>
         </section>
 
-        <h2 className="mt-1 px-0.5 font-display text-xl font-extrabold">MIKEKA ILIYOPITA</h2>
+        <h2 className="mt-1 px-0.5 font-display text-xl font-extrabold">{t.results.past}</h2>
         {slips.length === 0 && (
           <div className="rounded-2xl bg-card p-5 text-center text-sm text-ink-2">
-            Hakuna mkeka wa {tier === "vip" ? "VIP" : "bure"} uliotatuliwa {monthName(m - 1)} {y}.{" "}
-            <Link href={q(tier, prev)} className="tap font-bold text-pitch underline">Angalia mwezi uliopita</Link>
+            {t.results.empty(tier === "vip", monthName(m - 1, lang), y)}{" "}
+            <Link href={q(tier, prev)} className="tap font-bold text-pitch underline">{t.results.seePrev}</Link>
           </div>
         )}
         {slips.map((s) => (
@@ -133,8 +139,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 {s.status === "won" ? "W" : s.status === "lost" ? "L" : s.status === "void" ? "V" : "…"}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold">{dayLabel(s.date)}</span>
-                <span className="block text-xs text-muted">mechi {s.picks.length} · imewekwa {timeHM(s.publishedAt)}</span>
+                <span className="block text-sm font-bold">{dayLabel(s.date, lang)}</span>
+                <span className="block text-xs text-muted">{t.results.rowMeta(s.picks.length, timeHM(s.publishedAt))}</span>
               </span>
               <span className="font-display text-2xl font-extrabold">{odds(totalOdds(s.picks))}</span>
               <ChevronIcon size={18} className="text-muted transition-transform group-open:rotate-180" />
@@ -148,7 +154,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                       {p.homeGoals != null && <span className="font-medium text-muted">{p.homeGoals}–{p.awayGoals}</span>}
                     </span>
                     <span className="block text-xs text-muted">
-                      {selectionLabel(p.selection, p.home, p.away)}
+                      {selectionLabel(p.selection, p.home, p.away, lang)}
                       {p.state === "void" && p.reviewReason ? ` · ${p.reviewReason}` : ""}
                     </span>
                   </span>
@@ -160,8 +166,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </details>
         ))}
         <p className="px-2 text-center text-xs leading-relaxed text-muted">
-          Mikeka inafungwa mechi ikianza. Matokeo yanatoka kwenye live scores, si kwa mkono.{" "}
-          <Link href="/jinsi" className="tap font-bold text-pitch underline">Jinsi inavyofanya kazi</Link>
+          {t.results.footer}{" "}
+          <Link href="/jinsi" className="tap font-bold text-pitch underline">{t.results.howLink}</Link>
         </p>
       </main>
     </>

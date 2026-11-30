@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PlanId } from "@/lib/config";
+import { useT } from "@/components/LangProvider";
 
 type Plan = { id: PlanId; name: string; note: string; priceTzs: number; saving?: string; perDay: string };
 
 /** Remembers the last pass chosen on this phone (Glide rule 5). */
 export function PlanPicker({ plans }: { plans: Plan[] }) {
+  const t = useT();
   const [plan, setPlan] = useState<PlanId>("mwezi");
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
   return (
     <>
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 px-0.5 font-display text-xl font-extrabold">CHAGUA PASI</legend>
+        <legend className="mb-2 px-0.5 font-display text-xl font-extrabold">{t.vip.choosePass}</legend>
         {plans.map((p) => {
           const on = p.id === plan;
           return (
@@ -55,7 +57,7 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
         href={`/lipa?plan=${plan}`}
         className="press sticky bottom-24 flex h-[54px] items-center justify-center rounded-2xl bg-accent text-base font-extrabold text-vip shadow-[0_2px_0_var(--color-accent-deep)]"
       >
-        Endelea · TSh {current.priceTzs.toLocaleString("en-US")}
+        {t.vip.continue(`TSh ${current.priceTzs.toLocaleString("en-US")}`)}
       </Link>
     </>
   );

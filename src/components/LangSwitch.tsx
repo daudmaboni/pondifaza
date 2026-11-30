@@ -1,0 +1,47 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { setLang } from "@/app/actions/lang";
+import { LANGS } from "@/lib/i18n";
+import { useLang, useT } from "./LangProvider";
+
+/**
+ * SW | EN pill. The choice is saved in a cookie, so the next visit (and the
+ * server) already knows it. Tap feedback is instant; the page re-renders after.
+ */
+export function LangSwitch({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const lang = useLang();
+  const t = useT();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+
+  function choose(l: string) {
+    if (l === lang || pending) return;
+    start(async () => {
+      await setLang(l);
+      router.refresh();
+    });
+  }
+
+  const wrap = tone === "dark" ? "bg-pitch-2" : "bg-ground";
+  const off = tone === "dark" ? "text-pitch-ink" : "text-muted";
+  return (
+    <div role="group" aria-label={t.common.langSwitch} aria-busy={pending} className={`flex flex-none rounded-[10px] p-[3px] ${wrap} ${pending ? "opacity-70" : ""}`}>
+      {LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => choose(l)}
+          aria-pressed={l === lang}
+          lang={l}
+          className={`press flex min-h-[34px] min-w-[38px] items-center justify-center rounded-[8px] px-2 text-[12px] font-extrabold uppercase ${
+            l === lang ? "bg-accent text-vip" : off
+          }`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}

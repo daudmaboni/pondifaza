@@ -9,11 +9,17 @@ import { record, winRate } from "@/lib/views";
 import { totalOdds } from "@/lib/settle";
 import { currentUser, vipUntil } from "@/lib/auth";
 import { PlanPicker } from "./PlanPicker";
+import { getLang } from "@/lib/lang";
+import { dict } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "VIP" };
 
+const fmt = (n: number) => `TSh ${n.toLocaleString("en-US")}`;
+
 export default async function VipPage() {
   const today = tzDate();
+  const lang = await getLang();
+  const t = dict[lang];
   const [slips, user] = await Promise.all([
     getStore().listSlips({ tier: "vip", from: addDays(today, -30), to: addDays(today, -1) }),
     currentUser(),
@@ -29,26 +35,26 @@ export default async function VipPage() {
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label="Rudi" className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
-          <h1 className="font-display text-2xl font-extrabold">JIUNGE NA VIP</h1>
+          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
+          <h1 className="font-display text-2xl font-extrabold">{t.vip.title}</h1>
         </div>
       </AppHeader>
 
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
         {vipEnd && (
           <p className="rounded-2xl bg-won-soft px-4 py-3 text-sm font-semibold text-won">
-            VIP yako inatumika mpaka {longDate(vipEnd)}. Ukinunua sasa, siku zinaongezwa baada ya hapo.
+            {t.vip.active(longDate(vipEnd, lang))}
           </p>
         )}
 
         <section className="rounded-[18px] border border-[#3A2F0B] bg-vip p-[18px] text-white">
-          <p className="text-[11px] font-extrabold tracking-widest text-accent">REKODI YA VIP · SIKU 30 · WAZI KWA WOTE</p>
+          <p className="text-[11px] font-extrabold tracking-widest text-accent">{t.vip.recordTitle}</p>
           <div className="mt-2 flex items-baseline gap-2.5">
             <p className="font-display text-[52px] leading-none font-extrabold">
               {r.won}<span className="text-[32px] text-[#8C8C8C]">/{r.total}</span>
             </p>
             <p className="text-[13px] leading-snug text-[#D8D2BE]">
-              mikeka imeshinda ({winRate(r)}%)<br />odds wastani <strong className="text-accent">{avgOdds.toFixed(2)}</strong>
+              {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-accent">{avgOdds.toFixed(2)}</strong>
             </p>
           </div>
           <div className="mt-3.5 flex h-[30px] items-end gap-[3px]" aria-hidden>
@@ -61,31 +67,27 @@ export default async function VipPage() {
             ))}
           </div>
           <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-[13px] font-bold text-accent">
-            Ona kila mkeka wa VIP uliopita →
+            {t.vip.seeAll}
           </Link>
         </section>
 
         <PlanPicker
           plans={[
-            { ...PLANS.wiki, perDay: `TSh ${Math.round(PLANS.wiki.priceTzs / 7).toLocaleString("en-US")} kwa siku` },
+            { ...PLANS.wiki, ...t.plans.wiki, perDay: t.vip.perDay(fmt(Math.round(PLANS.wiki.priceTzs / 7))) },
             {
               ...PLANS.mwezi,
-              perDay: `TSh ${Math.round(PLANS.mwezi.priceTzs / 30).toLocaleString("en-US")} kwa siku`,
-              saving: saving > 0 ? `OKOA ${saving.toLocaleString("en-US")}` : undefined,
+              ...t.plans.mwezi,
+              perDay: t.vip.perDay(fmt(Math.round(PLANS.mwezi.priceTzs / 30))),
+              saving: saving > 0 ? t.vip.save(saving.toLocaleString("en-US")) : undefined,
             },
           ]}
         />
 
         <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
-          {[
-            "Mkeka wa VIP kila siku, odds za juu",
-            "Unawekwa asubuhi, kabla ya mechi ya kwanza",
-            "Matokeo yanajiandika yenyewe kutoka kwenye live scores",
-            "Hakuna malipo ya kujirudia: pasi ikiisha, unaamua",
-          ].map((t) => (
-            <p key={t} className="flex items-center gap-2.5 text-sm font-medium">
+          {t.vip.benefits.map((b) => (
+            <p key={b} className="flex items-center gap-2.5 text-sm font-medium">
               <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-won-soft text-won"><CheckIcon size={13} /></span>
-              {t}
+              {b}
             </p>
           ))}
         </section>

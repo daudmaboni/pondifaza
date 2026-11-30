@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { PLANS, isPlanId } from "@/lib/config";
+import { getT } from "@/lib/lang";
 
 export type PayState = { errors?: { reference?: string; form?: string } };
 
@@ -14,12 +15,13 @@ export type PayState = { errors?: { reference?: string; form?: string } };
  */
 export async function submitPayment(_: PayState, fd: FormData): Promise<PayState> {
   const user = await requireUser("/vip");
+  const t = await getT();
   const plan = fd.get("plan");
-  if (!isPlanId(plan)) return { errors: { form: "Chagua pasi kwanza." } };
+  if (!isPlanId(plan)) return { errors: { form: t.errors.choosePass } };
 
   const reference = String(fd.get("reference") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (reference.length < 6 || reference.length > 20) {
-    return { errors: { reference: "Namba ya muamala ina herufi/tarakimu 6 hadi 20. Iko kwenye SMS ya malipo." } };
+    return { errors: { reference: t.errors.refLength } };
   }
 
   const store = getStore();
@@ -30,7 +32,7 @@ export async function submitPayment(_: PayState, fd: FormData): Promise<PayState
     if (e instanceof Error && e.message === "DUPLICATE_REFERENCE") {
       const existing = await store.getPaymentByReference(reference);
       if (existing?.userId === user.id) redirect("/lipa/hali");
-      return { errors: { reference: "Namba hii ya muamala tayari imetumika. Angalia SMS yako tena." } };
+      return { errors: { reference: t.errors.refUsed } };
     }
     throw e;
   }

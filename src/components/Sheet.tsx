@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CloseIcon } from "./icons";
+import { useT } from "./LangProvider";
 
 /**
  * Bottom sheet (Glide rules 7 + 8): rises from the bottom, dims the page,
@@ -10,6 +11,7 @@ import { CloseIcon } from "./icons";
 export function Sheet({
   open, onClose, title, children,
 }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const t = useT();
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
   const [prevOpen, setPrevOpen] = useState(open);
@@ -37,7 +39,7 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <button
-        aria-label="Funga"
+        aria-label={t.common.close}
         onClick={onClose}
         className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ${shown ? "opacity-100" : "opacity-0"}`}
       />
@@ -48,7 +50,7 @@ export function Sheet({
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-2xl font-extrabold">{title}</h2>
-          <button onClick={onClose} aria-label="Funga" className="press flex size-11 items-center justify-center rounded-xl bg-ground">
+          <button onClick={onClose} aria-label={t.common.close} className="press flex size-11 items-center justify-center rounded-xl bg-ground">
             <CloseIcon size={20} />
           </button>
         </div>

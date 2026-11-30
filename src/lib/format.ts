@@ -1,11 +1,6 @@
 import type { Selection } from "./types";
 import { TIMEZONE } from "./config";
-
-const SW_DAYS = ["Jumapili", "Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi"];
-const SW_MONTHS = [
-  "Januari", "Februari", "Machi", "Aprili", "Mei", "Juni",
-  "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba",
-];
+import { dict, type Lang } from "./i18n";
 
 /** Date in Tanzania as YYYY-MM-DD, shifted by whole days. */
 export function tzDate(offsetDays = 0, from: Date = new Date()): string {
@@ -25,20 +20,21 @@ export function timeHM(iso: string): string {
   }).format(new Date(iso));
 }
 
-/** "Jumamosi, 28 Nov" style label for a YYYY-MM-DD date. */
-export function dayLabel(date: string): string {
+/** "Jumamosi, 28 Nov" / "Saturday, 28 Nov" style label for a YYYY-MM-DD date. */
+export function dayLabel(date: string, lang: Lang = "sw"): string {
+  const { days, months } = dict[lang].date;
   const d = new Date(`${date}T12:00:00Z`);
-  return `${SW_DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${SW_MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+  return `${days[d.getUTCDay()]}, ${d.getUTCDate()} ${months[d.getUTCMonth()].slice(0, 3)}`;
 }
 
-export function longDate(iso: string): string {
+export function longDate(iso: string, lang: Lang = "sw"): string {
   const date = tzDate(0, new Date(iso));
   const d = new Date(`${date}T12:00:00Z`);
-  return `${d.getUTCDate()} ${SW_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${d.getUTCDate()} ${dict[lang].date.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-export function monthName(month: number): string {
-  return SW_MONTHS[month];
+export function monthName(month: number, lang: Lang = "sw"): string {
+  return dict[lang].date.months[month];
 }
 
 export function tzs(amount: number): string {
@@ -63,22 +59,23 @@ export function maskPhone(phone: string): string {
   return phone.replace(/^\+255(\d{3})\d{3}(\d{3})$/, "+255 $1 *** $2");
 }
 
-/** Swahili label for a pick, using team names where it helps. */
-export function selectionLabel(s: Selection, home: string, away: string): string {
-  const team = (t: "home" | "away") => (t === "home" ? home : away);
+/** Label for a pick in the visitor's language, using team names where it helps. */
+export function selectionLabel(s: Selection, home: string, away: string, lang: Lang = "sw"): string {
+  const t = dict[lang].pick;
+  const team = (x: "home" | "away") => (x === "home" ? home : away);
   switch (s.market) {
     case "1x2":
-      return s.outcome === "draw" ? "Sare (X)" : `${team(s.outcome)} kushinda`;
+      return s.outcome === "draw" ? t.draw : t.win(team(s.outcome));
     case "dc":
-      return { "1X": `${home} au sare (1X)`, X2: `${away} au sare (X2)`, "12": "Hakuna sare (12)" }[s.outcome];
+      return { "1X": t.homeOrDraw(home), X2: t.awayOrDraw(away), "12": t.noDraw }[s.outcome];
     case "ou":
-      return `Magoli ${s.side === "over" ? "zaidi ya" : "chini ya"} ${s.line}`;
+      return t.goals(s.side === "over", s.line);
     case "btts":
-      return s.outcome === "yes" ? "Timu zote kufunga" : "Timu zote kufunga: Hapana";
+      return s.outcome === "yes" ? t.bttsYes : t.bttsNo;
     case "dnb":
-      return `${team(s.outcome)} (draw no bet)`;
+      return t.dnb(team(s.outcome));
     case "team_ou":
-      return `${team(s.team)} magoli ${s.side === "over" ? "zaidi ya" : "chini ya"} ${s.line}`;
+      return t.teamGoals(team(s.team), s.side === "over", s.line);
   }
 }
 
