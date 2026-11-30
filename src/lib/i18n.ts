@@ -51,7 +51,7 @@ const sw = {
   home: {
     daysAria: "Siku",
     days: { jana: "Jana", leo: "Leo", kesho: "Kesho" },
-    slipTitle: { jana: "Mkeka wa jana", leo: "Mkeka wa leo", kesho: "Mkeka wa kesho" },
+    slipTitle: { jana: "Mkeka wa bure wa jana", leo: "Mkeka wa bure wa leo", kesho: "Mkeka wa bure wa kesho" },
     disclaimer: "18+ tu · Tips si uhakika wa kushinda · Odds ni za makadirio, zinaweza kutofautiana kwa bookmaker wako ·",
     howLink: "Jinsi matokeo yanavyowekwa",
     emptyTomorrowTitle: "Mkeka wa kesho bado",
@@ -342,7 +342,7 @@ const en: Dict = {
   home: {
     daysAria: "Day",
     days: { jana: "Yesterday", leo: "Today", kesho: "Tomorrow" },
-    slipTitle: { jana: "Yesterday's slip", leo: "Today's slip", kesho: "Tomorrow's slip" },
+    slipTitle: { jana: "Yesterday's Free Slip", leo: "Today's Free Slip", kesho: "Tomorrow's Free Slip" },
     disclaimer: "18+ only · Tips are not guaranteed wins · Odds are estimates and may differ at your bookmaker ·",
     howLink: "How results are settled",
     emptyTomorrowTitle: "Tomorrow's slip isn't up yet",
