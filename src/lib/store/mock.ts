@@ -127,9 +127,8 @@ function db(): DB {
 const clone = <T,>(v: T): T => structuredClone(v);
 
 export const mockStore: Store = {
-  async getSlip(date, tier) {
-    const s = db().slips.find((x) => x.date === date && x.tier === tier);
-    return s ? clone(s) : null;
+  async getSlips(date, tier) {
+    return clone(db().slips.filter((x) => x.date === date && x.tier === tier));
   },
   async listSlips({ tier, from, to }) {
     return clone(
@@ -139,9 +138,6 @@ export const mockStore: Store = {
     );
   },
   async createSlip({ date, tier, picks }) {
-    if (db().slips.some((s) => s.date === date && s.tier === tier)) {
-      throw new Error("Mkeka wa siku hii tayari upo");
-    }
     const id = randomUUID();
     const full: Pick[] = [...picks].sort((a, b) => a.kickoffAt.localeCompare(b.kickoffAt)).map((p: NewPick) => ({
       ...p, id: randomUUID(), slipId: id, state: "pending", homeGoals: null, awayGoals: null,

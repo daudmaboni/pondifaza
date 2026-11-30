@@ -13,7 +13,7 @@ import { ResultBadge } from "./ResultBadge";
 const fromPrice = () => `TSh ${PLANS.wiki.priceTzs.toLocaleString("en-US")}`;
 
 /** The VIP slip: an emerald-and-gold card. Locked picks show only league and time. */
-export function VipCard({ view }: { view: VipView }) {
+export function VipCard({ view, n }: { view: VipView; n?: number }) {
   const t = useT();
   const lang = useLang();
   if (view.kind === "teaser") {
@@ -21,7 +21,7 @@ export function VipCard({ view }: { view: VipView }) {
       <section className="forest reveal overflow-hidden rounded-[24px]" aria-label={t.vipCard.title}>
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-start justify-between gap-3"><div><TierPill vip label="VIP" />
-          <h2 className="mt-2 font-display text-[26px] leading-none font-medium">{t.vipCard.title}</h2></div><GemChip /></div>
+          <h2 className="mt-2 font-display text-[26px] leading-none font-medium">{t.vipCard.title}{n ? ` #${n}` : ""}</h2></div><GemChip /></div>
           <ul className="mt-4 flex flex-col gap-1.5">
             {view.rows.map((r, i) => (
               <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-3.5 py-3">
@@ -49,7 +49,7 @@ export function VipCard({ view }: { view: VipView }) {
   return (
     <section className="card reveal overflow-hidden text-ink" aria-label={t.vipCard.title}>
       <div className="vip-tint flex items-start justify-between gap-3 px-5 pt-5 pb-4">
-        <div><TierPill vip label="VIP" /><h2 className="mt-2 font-display text-[26px] leading-none font-medium">{t.vipCard.title}</h2></div>
+        <div><TierPill vip label="VIP" /><h2 className="mt-2 font-display text-[26px] leading-none font-medium">{t.vipCard.title}{n ? ` #${n}` : ""}</h2></div>
         {slip.status !== "pending" ? <ResultBadge state={slip.status} /> : <span className="pt-1 text-[12px] text-vsub">{t.slip.posted(timeHM(slip.publishedAt))}</span>}
       </div>
       <ul>{slip.picks.map((p) => <PickRow key={p.id} p={p} showResult={p.state !== "pending"} />)}</ul>

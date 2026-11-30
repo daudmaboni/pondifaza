@@ -30,7 +30,8 @@ export type DashboardStats = {
  */
 export interface Store {
   // Slips
-  getSlip(date: string, tier: Tier): Promise<Slip | null>;
+  /** All slips of one tier for a day, oldest posted first (the admin may post several). */
+  getSlips(date: string, tier: Tier): Promise<Slip[]>;
   listSlips(opts: { tier?: Tier; from: string; to: string }): Promise<Slip[]>;
   createSlip(input: { date: string; tier: Tier; picks: NewPick[] }, actorId: string): Promise<Slip>;
 

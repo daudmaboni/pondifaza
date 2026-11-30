@@ -31,8 +31,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const t = dict[lang];
 
   const [free, vip, vipEnd, last30] = await Promise.all([
-    store.getSlip(date, "free"),
-    store.getSlip(date, "vip"),
+    store.getSlips(date, "free"),
+    store.getSlips(date, "vip"),
     vipUntil(user),
     store.listSlips({ tier: "free", from: addDays(today, -30), to: addDays(today, -1) }),
   ]);
@@ -41,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const vipEntitled = Boolean(vipEnd) || Boolean(user?.isAdmin);
   // One entry per match: the same fixture on both slips is still one live game.
   const byFixture = new Map<number, { kickoffAt: string; pending: boolean }>();
-  for (const p of [...(free?.picks ?? []), ...(vip?.picks ?? [])]) {
+  for (const p of [...free, ...vip].flatMap((s) => s.picks)) {
     const prev = byFixture.get(p.fixtureId);
     byFixture.set(p.fixtureId, { kickoffAt: p.kickoffAt, pending: (prev?.pending ?? false) || p.state === "pending" });
   }
@@ -88,8 +88,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           />
         )}
 
-        {free ? (
-          <SlipCard slip={free} label={t.home.slipTitle[day.key]} />
+        {free.length ? (
+          free.map((s, i) => (
+            <SlipCard key={s.id} slip={s} label={free.length > 1 ? `${t.home.slipTitle[day.key]} #${i + 1}` : t.home.slipTitle[day.key]} />
+          ))
         ) : (
           <Empty dayKey={day.key} t={t} />
         )}
@@ -97,7 +99,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         <div className="flex flex-col gap-4">
 
-        {vip ? <VipCard view={vipView(vip, vipEntitled)} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
+        {vip.length
+          ? vip.map((s, i) => <VipCard key={s.id} view={vipView(s, vipEntitled)} n={vip.length > 1 ? i + 1 : undefined} />)
+          : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 
         {day.key === "leo" && <RecordStrip r={record(last30)} />}
         </div>

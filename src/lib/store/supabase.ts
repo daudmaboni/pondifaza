@@ -53,12 +53,12 @@ const toSub = (r: any): Subscription => ({
 const SLIP_SELECT = "*, picks(*)";
 
 export const supabaseStore: Store = {
-  async getSlip(date, tier) {
-    const data = must(await sb().from("slips").select(SLIP_SELECT).eq("slip_date", date).eq("tier", tier).maybeSingle());
-    return data ? toSlip(data) : null;
+  async getSlips(date, tier) {
+    const data = must(await sb().from("slips").select(SLIP_SELECT).eq("slip_date", date).eq("tier", tier).order("published_at", { ascending: true }));
+    return (data as any[]).map(toSlip);
   },
   async listSlips({ tier, from, to }) {
-    let q = sb().from("slips").select(SLIP_SELECT).gte("slip_date", from).lte("slip_date", to).order("slip_date", { ascending: false });
+    let q = sb().from("slips").select(SLIP_SELECT).gte("slip_date", from).lte("slip_date", to).order("slip_date", { ascending: false }).order("published_at", { ascending: false });
     if (tier) q = q.eq("tier", tier);
     return (must(await q) as any[]).map(toSlip);
   },
@@ -72,7 +72,7 @@ export const supabaseStore: Store = {
       slip_id: slip.id, fixture_id: p.fixtureId, league: p.league, home: p.home, away: p.away,
       kickoff_at: p.kickoffAt, selection: p.selection, odds: p.odds, position: i,
     }))));
-    return (await supabaseStore.getSlip(date, tier))!;
+    return toSlip(must(await sb().from("slips").select(SLIP_SELECT).eq("id", slip.id).single()));
   },
 
   async listPendingPicks(startedBefore) {

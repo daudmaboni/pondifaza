@@ -25,10 +25,13 @@ export async function GET(req: NextRequest) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: "Bad date" }, { status: 400 });
 
   const store = getStore();
-  const [user, free, vip] = await Promise.all([currentUser(), store.getSlip(date, "free"), store.getSlip(date, "vip")]);
+  const [user, free, vip] = await Promise.all([currentUser(), store.getSlips(date, "free"), store.getSlips(date, "vip")]);
   const entitled = Boolean(user?.isAdmin) || Boolean(await vipUntil(user));
 
-  const visible = [...(free?.picks ?? []), ...(vip && (entitled || vip.status !== "pending") ? vip.picks : [])];
+  const visible = [
+    ...free.flatMap((s) => s.picks),
+    ...vip.filter((s) => entitled || s.status !== "pending").flatMap((s) => s.picks),
+  ];
   const now = Date.now();
   // Only matches that have kicked off and aren't long over.
   const started = visible.filter((p) => {

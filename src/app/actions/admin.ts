@@ -57,7 +57,6 @@ export async function publishSlip(json: string): Promise<PublishResult> {
   if (input.date < tzDate()) return { ok: false, error: "Huwezi kuweka mkeka wa siku iliyopita." };
 
   const store = getStore();
-  if (await store.getSlip(input.date, input.tier)) return { ok: false, error: "Mkeka wa siku hii tayari upo." };
   const slip = await store.createSlip(input, admin.id);
   await store.audit({ actorId: admin.id, action: "slip.published", entity: "slip", entityId: slip.id, after: input });
   revalidatePath("/");

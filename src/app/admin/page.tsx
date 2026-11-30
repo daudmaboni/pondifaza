@@ -17,8 +17,8 @@ export default async function AdminHome() {
     store.stats(today),
     store.listSlips({ tier: "free", from: addDays(today, -30), to: addDays(today, -1) }),
     store.listSlips({ tier: "vip", from: addDays(today, -30), to: addDays(today, -1) }),
-    store.getSlip(today, "free"),
-    store.getSlip(today, "vip"),
+    store.getSlips(today, "free"),
+    store.getSlips(today, "vip"),
   ]);
 
   const cards: { label: string; value: string; tone?: string }[] = [
@@ -57,8 +57,8 @@ export default async function AdminHome() {
       <section className="grid gap-3 sm:grid-cols-2">
         <Todo href="/admin/malipo" n={s.pendingPayments} label="malipo yanasubiri kuthibitishwa" done="Hakuna malipo yanayosubiri" />
         <Todo href="/admin/matokeo" n={s.flaggedPicks} label="mechi zinahitaji uamuzi" done="Hakuna mechi ya kuamua" />
-        <Todo href="/admin/mkeka" n={todayFree ? 0 : 1} label="Mkeka wa bure wa leo haujawekwa" done="Mkeka wa bure wa leo upo" />
-        <Todo href="/admin/mkeka" n={todayVip ? 0 : 1} label="Mkeka wa VIP wa leo haujawekwa" done="Mkeka wa VIP wa leo upo" />
+        <Todo href="/admin/mkeka" n={todayFree.length ? 0 : 1} label="Mkeka wa bure wa leo haujawekwa" done={`Mikeka ya bure leo: ${todayFree.length}`} />
+        <Todo href="/admin/mkeka" n={todayVip.length ? 0 : 1} label="Mkeka wa VIP wa leo haujawekwa" done={`Mikeka ya VIP leo: ${todayVip.length}`} />
       </section>
 
       <section className="card p-5">

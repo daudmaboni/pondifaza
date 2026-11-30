@@ -44,7 +44,7 @@ export function RecordStrip({ r, title }: { r: Record30; title?: string }) {
       <div className="flex h-9 items-end gap-[3px]" role="img" aria-label={`${r.won} ${t.record.won}, ${r.lost} ${t.record.lost}, ${r.void} ${t.record.void}`}>
         {slots.map((d, i) => (
           <span
-            key={d?.date ?? `e${i}`}
+            key={i}
             title={d?.date}
             className={`flex-1 rounded-full ${
               !d ? "h-2 bg-chalk" : d.status === "won" ? "h-full bg-won" : d.status === "lost" ? "h-1/2 bg-lost" : "h-1/3 bg-void"

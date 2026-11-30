@@ -63,7 +63,7 @@ export default async function VipPage() {
               <div className="mt-3.5 flex h-[30px] items-end gap-[3px]" aria-hidden>
                 {r.days.map((d, i) => (
                   <span
-                    key={d.date}
+                    key={i}
                     className={`flex-1 rounded-full ${d.status === "won" ? "bg-gem" : d.status === "lost" ? "bg-lost" : "bg-white/20"}`}
                     style={{ height: d.status === "won" ? 16 + ((i * 7) % 14) : d.status === "lost" ? 10 : 6 }}
                   />

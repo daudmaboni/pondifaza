@@ -36,15 +36,23 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   // Everything settled is public, VIP included. Today's VIP stays hidden until settled.
   const slips = (await getStore().listSlips({ tier, from: first, to: last })).filter((s) => s.date < today || s.status !== "pending");
   const r = record(slips);
-  const byDate = new Map(slips.map((s) => [s.date, s]));
+  // A day can hold several slips: green if every decided slip won, orange if every one lost, half-and-half if mixed.
+  const byDate = new Map<string, Slip[]>();
+  for (const s of slips) byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]);
+  const dayStatus = (list?: Slip[]): Slip["status"] | "mixed" | undefined => {
+    if (!list?.length) return undefined;
+    const st = new Set(list.map((s) => s.status));
+    if (st.has("won") && st.has("lost")) return "mixed";
+    return st.has("won") ? "won" : st.has("lost") ? "lost" : st.has("void") ? "void" : "pending";
+  };
 
   const offset = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7; // Monday first
   const daysInMonth = Number(last.slice(8));
-  const cells: ({ day: number; slip?: Slip; date: string } | null)[] = [
+  const cells: ({ day: number; status?: ReturnType<typeof dayStatus>; date: string } | null)[] = [
     ...Array.from({ length: offset }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => {
       const date = `${month}-${String(i + 1).padStart(2, "0")}`;
-      return { day: i + 1, date, slip: byDate.get(date) };
+      return { day: i + 1, date, status: dayStatus(byDate.get(date)) };
     }),
   ];
 
@@ -109,10 +117,10 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             {t.date.weekShort.map((w) => <span key={w} className="pb-0.5 text-center text-[10px] font-semibold text-[#7A8780]">{w}</span>)}
             {cells.map((c, i) => {
               if (!c) return <span key={`e${i}`} />;
-              const st = c.slip?.status;
+              const st = c.status;
               const cls = c.date === today
                 ? "ring-2 ring-accent ring-inset text-accent"
-                : st === "won" ? "bg-won text-white" : st === "lost" ? "bg-lost text-white" : st === "void" ? "bg-void text-ink-2" : "bg-chalk text-[#9AA6A0]";
+                : st === "won" ? "bg-won text-white" : st === "lost" ? "bg-lost text-white" : st === "mixed" ? "bg-[linear-gradient(135deg,var(--color-won)_50%,var(--color-lost)_50%)] text-white" : st === "void" ? "bg-void text-ink-2" : "bg-chalk text-[#9AA6A0]";
               return (
                 <span key={c.date} className={`flex aspect-square items-center justify-center rounded-full text-xs font-medium ${cls}`}>
                   {c.day}

@@ -90,7 +90,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         })),
       };
       const r = await publishSlip(JSON.stringify(payload));
-      if (r.ok) { setPicks([]); setResult({ ok: true, text: "Mkeka umewekwa ✓ Unaonekana kwenye site sasa." }); }
+      if (r.ok) { setPicks([]); setResult({ ok: true, text: "Mkeka umewekwa ✓ Unaonekana kwenye site sasa. Unaweza kuweka mwingine." }); }
       else setResult({ ok: false, text: r.error });
     });
   }
