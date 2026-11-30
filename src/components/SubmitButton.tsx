@@ -19,9 +19,9 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   const t = useT();
   const look = {
-    accent: "bg-accent text-white",
-    pitch: "bg-pitch text-white",
-    danger: "border-2 border-danger text-danger bg-white",
+    accent: "bg-accent text-on-accent",
+    pitch: "bg-pitch text-on-accent",
+    danger: "border-2 border-danger text-danger bg-card",
     ghost: "bg-transparent text-ink-2",
   }[variant];
   return (

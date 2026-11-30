@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { normalizePhone } from "@/lib/format";
 import { useT } from "@/components/LangProvider";
 
-const input = "h-[54px] w-full rounded-xl border-[1.5px] border-[#C9D2CC] bg-card px-4 text-[17px] font-semibold outline-pitch aria-[invalid=true]:border-danger";
+const input = "h-[54px] w-full rounded-xl border-[1.5px] border-line-strong bg-card px-4 text-[17px] font-semibold outline-pitch aria-[invalid=true]:border-danger";
 
 export function AdminLoginForm() {
   const t = useT();

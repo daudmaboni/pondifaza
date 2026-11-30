@@ -21,7 +21,7 @@ export function SettleButton() {
             setMsg(a.failed);
           }
         })}
-        className="press h-12 rounded-full bg-accent px-6 font-semibold text-white"
+        className="press h-12 rounded-full bg-accent px-6 font-semibold text-on-accent"
       >
         {pending ? a.pending : a.button}
       </button>

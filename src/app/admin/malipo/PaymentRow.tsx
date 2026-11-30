@@ -52,13 +52,13 @@ export function PaymentRow({ row }: { row: Row }) {
         <p className="rounded-xl bg-ground px-3 py-1.5 font-mono text-base font-semibold tracking-wide">{row.reference}</p>
       </div>
       {state === "rejecting" ? (
-        <div className="flex h-12 items-center justify-between rounded-full bg-ink px-5 text-sm text-white">
+        <div className="flex h-12 items-center justify-between rounded-full bg-field-deep px-5 text-sm text-white">
           <span>{a.rejecting}</span>
           <button onClick={undo} className="press tap font-semibold text-gem">{a.undo}</button>
         </div>
       ) : (
         <div className="flex gap-2">
-          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-white">
+          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-on-accent">
             {pending ? a.confirming : a.confirm}
           </button>
           <button disabled={pending} onClick={reject} className="press h-12 rounded-full border-[1.5px] border-danger px-5 font-semibold text-danger">

@@ -40,7 +40,7 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
               }`}
             >
               <input type="radio" name="plan" value={p.id} checked={on} onChange={() => choose(p.id)} className="sr-only" />
-              <span aria-hidden className={`size-[22px] flex-none rounded-full border-2 ${on ? "border-[7px] border-ink" : "border-[#c3cad3]"}`} />
+              <span aria-hidden className={`size-[22px] flex-none rounded-full border-2 ${on ? "border-[7px] border-ink" : "border-line-strong"}`} />
               <span className="flex-1">
                 <span className="flex items-center gap-2">
                   <span className="font-display text-2xl font-medium">{p.name}</span>

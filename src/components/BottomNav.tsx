@@ -33,7 +33,7 @@ export function BottomNav() {
               prefetch
               aria-current={on ? "page" : undefined}
               className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${
-                on ? `${label === "vip" ? "forest" : "bg-accent"} text-white shadow-[0_6px_14px_-6px_rgba(17,19,24,0.55)]` : "text-ink-2"
+                on ? `${label === "vip" ? "forest text-white" : "bg-accent text-on-accent"} shadow-[0_6px_14px_-6px_rgba(17,19,24,0.55)]` : "text-ink-2"
               }`}
             >
               <span className="flex h-6 items-center justify-center"><Icon size={20} /></span>

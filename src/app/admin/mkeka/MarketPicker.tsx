@@ -65,7 +65,7 @@ export function MarketPicker({ fixture, value, book, onChange, id }: {
   return (
     <>
       <button ref={trigger} id={id} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
-        className="press flex h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] border-[#C9D2CC] bg-card pl-4 pr-3 text-sm font-semibold">
+        className="press flex h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-card pl-4 pr-3 text-sm font-semibold">
         <span className="truncate">{selectionLabel(current.sel, fixture.home, fixture.away, lang)}</span>
         <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden className="shrink-0 text-muted"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
@@ -115,10 +115,10 @@ function Tile({ label, hint, price, loading, selected, onClick }: {
   return (
     <button type="button" onClick={onClick} aria-pressed={selected}
       className={`press flex min-h-14 flex-col items-center justify-center rounded-2xl px-2 py-2 text-center transition-colors ${
-        selected ? "bg-ink text-white" : "bg-ground text-ink hover:bg-field-2"}`}>
+        selected ? "bg-ink text-on-accent" : "bg-ground text-ink hover:bg-field-2"}`}>
       <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{label}</span>
-      {hint && <span className={`text-[10px] ${selected ? "text-white/60" : "text-muted"}`}>{hint}</span>}
-      <span className={`mt-0.5 text-xs font-bold tabular-nums ${selected ? "text-gem" : price ? "text-won" : "text-muted"}`}>
+      {hint && <span className={`text-[10px] ${selected ? "text-on-accent/60" : "text-muted"}`}>{hint}</span>}
+      <span className={`mt-0.5 text-xs font-bold tabular-nums ${selected ? "text-gem dark:text-[#a16207]" : price ? "text-won" : "text-muted"}`}>
         {loading ? "…" : price ? price.toFixed(2) : "—"}
       </span>
     </button>

@@ -24,7 +24,7 @@ export function CopyButton({
   }
 
   const look =
-    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : gold ? "btn-gold" : "bg-accent text-white";
+    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : gold ? "btn-gold" : "bg-accent text-on-accent";
   return (
     <button
       type="button"

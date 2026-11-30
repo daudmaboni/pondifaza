@@ -13,7 +13,7 @@ export function AdminTitle({ title, eyebrow, children }: { title: string; eyebro
 
 /** Text field, same as the sign-in and pay forms. */
 export const inputCls =
-  "h-12 w-full rounded-xl border-[1.5px] border-[#C9D2CC] bg-card px-4 text-[15px] font-semibold outline-pitch placeholder:font-normal placeholder:text-muted";
+  "h-12 w-full rounded-xl border-[1.5px] border-line-strong bg-card px-4 text-[15px] font-semibold outline-pitch placeholder:font-normal placeholder:text-muted";
 
 /** Cream "needs attention" chip, like the Popular / Best value tags. */
 export const tagCls = "rounded-full bg-tag px-2.5 py-0.5 text-xs font-semibold text-tag-ink";

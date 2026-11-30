@@ -25,7 +25,7 @@ export function ResolveForm({ pickId, suggested }: { pickId: string; suggested: 
       <label className="text-[13px] font-semibold text-ink-2" htmlFor={`r-${pickId}`}>{a.reason}</label>
       <input id={`r-${pickId}`} value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls} />
       <div className="flex gap-2">
-        <button disabled={pending} onClick={() => act("void")} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-white">Void</button>
+        <button disabled={pending} onClick={() => act("void")} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-on-accent">Void</button>
         <button disabled={pending} onClick={() => act("won")} className="press h-12 rounded-full bg-won-soft px-5 font-semibold text-won">{a.won}</button>
         <button disabled={pending} onClick={() => act("lost")} className="press h-12 rounded-full bg-lost-soft px-5 font-semibold text-lost">{a.lost}</button>
       </div>

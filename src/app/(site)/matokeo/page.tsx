@@ -114,13 +114,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             ) : <span className="size-10" />}
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {t.date.weekShort.map((w) => <span key={w} className="pb-0.5 text-center text-[10px] font-semibold text-[#7A8780]">{w}</span>)}
+            {t.date.weekShort.map((w) => <span key={w} className="pb-0.5 text-center text-[10px] font-semibold text-muted">{w}</span>)}
             {cells.map((c, i) => {
               if (!c) return <span key={`e${i}`} />;
               const st = c.status;
               const cls = c.date === today
                 ? "ring-2 ring-accent ring-inset text-accent"
-                : st === "won" ? "bg-won text-white" : st === "lost" ? "bg-lost text-white" : st === "mixed" ? "bg-[linear-gradient(135deg,var(--color-won)_50%,var(--color-lost)_50%)] text-white" : st === "void" ? "bg-void text-ink-2" : "bg-chalk text-[#9AA6A0]";
+                : st === "won" ? "bg-won text-white" : st === "lost" ? "bg-lost text-white" : st === "mixed" ? "bg-[linear-gradient(135deg,var(--color-won)_50%,var(--color-lost)_50%)] text-white" : st === "void" ? "bg-void text-ink-2" : "bg-chalk text-muted";
               return (
                 <span key={c.date} className={`flex aspect-square items-center justify-center rounded-full text-xs font-medium ${cls}`}>
                   {c.day}

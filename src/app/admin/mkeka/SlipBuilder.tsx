@@ -133,7 +133,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
               <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
               <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
                 onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
-                className={`h-11 w-20 rounded-full border-[1.5px] bg-card px-2 text-center font-semibold tabular-nums outline-pitch ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-[#C9D2CC]"}`} />
+                className={`h-11 w-20 rounded-full border-[1.5px] bg-card px-2 text-center font-semibold tabular-nums outline-pitch ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line-strong"}`} />
               <button onClick={() => remove(i)} className="press h-11 rounded-full px-3 text-sm font-semibold text-danger">{a.remove}</button>
             </li>
           ))}
@@ -141,7 +141,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         {picks.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-ink-2"}`}>{a.totalOdds} <strong className={`font-display text-[28px] tabular-nums ${tier === "vip" ? "text-gem" : "text-ink"}`}>{total.toFixed(2)}</strong></p>
-            <button disabled={!valid || pending} onClick={publish} className={`press h-12 rounded-full px-6 font-semibold ${tier === "vip" ? "btn-gold" : "bg-accent text-white"}`}>
+            <button disabled={!valid || pending} onClick={publish} className={`press h-12 rounded-full px-6 font-semibold ${tier === "vip" ? "btn-gold" : "bg-accent text-on-accent"}`}>
               {pending ? a.publishing : a.publish(tier === "vip")}
             </button>
           </div>
@@ -170,7 +170,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
                 className="press flex w-full items-center gap-3 py-2.5 text-left">
                 <span className="w-12 text-sm font-semibold tabular-nums text-ink">{time(f.kickoffAt)}</span>
                 <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
-                <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white">{a.add}</span>
+                <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent">{a.add}</span>
               </button>
             </li>
           ))}
@@ -178,7 +178,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       </section>
 
       {removed && (
-        <div role="status" className="reveal fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-full bg-ink px-5 py-3 text-sm text-white shadow-lg">
+        <div role="status" className="reveal fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-full bg-field-deep px-5 py-3 text-sm text-white shadow-lg">
           <span>{a.removed(`${removed.draft.fixture.home} vs ${removed.draft.fixture.away}`)}</span>
           <button onClick={undo} className="press tap font-semibold text-gem">{a.undo}</button>
         </div>

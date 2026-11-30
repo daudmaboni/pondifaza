@@ -8,6 +8,7 @@ import { LogoutButton } from "./LogoutButton";
 import { getLang, getT } from "@/lib/lang";
 import { dict } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).meta.account };
@@ -23,15 +24,23 @@ export default async function Account() {
       <LangSwitch tone="light" />
     </div>
   );
+  // On phones this is the only place for the switch (the top bar is full); computers also have it in the top bar.
+  const themeRow = (
+    <div className="flex items-center justify-between card px-4 py-3 text-sm font-semibold">
+      <span>{t.common.theme}</span>
+      <ThemeSwitch desktop />
+    </div>
+  );
   if (!user) {
     return (
       <>
         <TabHeader title={t.account.title} />
         <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
           <p className="text-sm text-ink-2">{t.account.guest}</p>
-          <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-white">{t.common.signupFree}</Link>
+          <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-on-accent">{t.common.signupFree}</Link>
           <Link href="/ingia" className="press flex h-[54px] items-center justify-center card font-semibold">{t.account.haveAccount}</Link>
           {langRow}
+          {themeRow}
         </main>
       </>
     );
@@ -64,7 +73,7 @@ export default async function Account() {
           ) : (
             <>
               <p className="font-display text-2xl font-medium">{t.account.noVip}</p>
-              <Link href="/vip" className="press mt-3 flex h-12 items-center justify-center rounded-full bg-accent font-semibold text-white">
+              <Link href="/vip" className="press mt-3 flex h-12 items-center justify-center rounded-full bg-accent font-semibold text-on-accent">
                 {t.account.joinVip}
               </Link>
             </>
@@ -78,7 +87,7 @@ export default async function Account() {
               <span className="text-muted">{t.plans[last.plan].name} · {tzs(last.amountTzs)} · {last.reference}</span>
             </span>
             <span className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-              last.status === "paid" ? "bg-won-soft text-won" : last.status === "rejected" ? "bg-lost-soft text-lost" : "bg-[#FFF4C2] text-[#8a6700]"
+              last.status === "paid" ? "bg-won-soft text-won" : last.status === "rejected" ? "bg-lost-soft text-lost" : "bg-tag text-tag-ink"
             }`}>
               {last.status === "paid" ? t.account.paid : last.status === "rejected" ? t.account.rejected : t.account.pending}
             </span>
@@ -92,6 +101,7 @@ export default async function Account() {
         </nav>
 
         {langRow}
+        {themeRow}
         <LogoutButton />
         <p className="text-center text-[11px] text-muted">{t.common.responsible}</p>
       </main>

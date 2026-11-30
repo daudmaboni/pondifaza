@@ -30,7 +30,7 @@ export default async function PaymentStatus() {
         {!payment && (
           <>
             <p className="text-sm text-ink-2">{t.payStatus.none}</p>
-            <Link href="/vip" className="press rounded-full bg-accent px-6 py-4 font-semibold text-white">{t.payStatus.choosePass}</Link>
+            <Link href="/vip" className="press rounded-full bg-accent px-6 py-4 font-semibold text-on-accent">{t.payStatus.choosePass}</Link>
           </>
         )}
 
@@ -38,7 +38,7 @@ export default async function PaymentStatus() {
           <>
             {/* Waiting should say something and keep checking by itself (Glide: never wait in silence). */}
             <AutoRefresh seconds={20} />
-            <span className="flex size-[84px] items-center justify-center rounded-full bg-[#FFF4C2] text-[#B88A00]"><ClockIcon size={40} /></span>
+            <span className="flex size-[84px] items-center justify-center rounded-full bg-tag text-tag-ink"><ClockIcon size={40} /></span>
             <h2 className="font-display text-3xl font-medium">{t.payStatus.checking}</h2>
             <p className="max-w-[300px] text-sm leading-relaxed text-ink-2">
               {t.payStatus.pendingA} <strong>{payment.reference}</strong>{t.payStatus.pendingB(t.plans[payment.plan].name)}
@@ -65,7 +65,7 @@ export default async function PaymentStatus() {
             <p className="max-w-[300px] text-sm text-ink-2">
               {t.payStatus.rejectedA} <strong>{payment.reference}</strong>: {payment.note || t.payStatus.rejectedDefault}
             </p>
-            <Link href={`/lipa?plan=${payment.plan}`} className="press flex h-[54px] w-full items-center justify-center rounded-full bg-accent font-semibold text-white">
+            <Link href={`/lipa?plan=${payment.plan}`} className="press flex h-[54px] w-full items-center justify-center rounded-full bg-accent font-semibold text-on-accent">
               {t.payStatus.retry}
             </Link>
           </>

@@ -130,7 +130,7 @@ function Empty({ dayKey, t }: { dayKey: "jana" | "leo" | "kesho"; t: (typeof dic
       <p className="max-w-[36ch] text-[15px] leading-snug text-muted">{copy.body}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {dayKey !== "leo" && (
-          <Link href="/" className="press flex h-11 items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white">{t.home.todaySlip}</Link>
+          <Link href="/" className="press flex h-11 items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent">{t.home.todaySlip}</Link>
         )}
         <Link href="/matokeo" className="press flex h-11 items-center gap-1.5 rounded-full soft-btn px-5 text-[15px] font-semibold">{t.home.allResults} <span aria-hidden>→</span></Link>
       </div>

@@ -19,7 +19,7 @@ export function PayForm({ plan }: { plan: string }) {
         <input
           id="reference" name="reference" value={ref} onChange={(ev) => setRef(ev.target.value)} autoCapitalize="characters"
           aria-invalid={Boolean(e.reference)} aria-describedby="ref-help"
-          className="h-[54px] w-full rounded-xl border-[1.5px] border-[#C9D2CC] bg-card px-4 text-[17px] font-semibold uppercase outline-pitch aria-[invalid=true]:border-danger"
+          className="h-[54px] w-full rounded-xl border-[1.5px] border-line-strong bg-card px-4 text-[17px] font-semibold uppercase outline-pitch aria-[invalid=true]:border-danger"
           placeholder={t.pay.refPlaceholder}
         />
         <p id="ref-help" className={`text-xs ${e.reference ? "font-semibold text-danger" : "text-muted"}`}>

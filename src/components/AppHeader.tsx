@@ -59,7 +59,7 @@ export async function TabHeader({
             {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
           </Link>
         ) : (
-          <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-accent px-4 text-sm font-semibold whitespace-nowrap text-white">
+          <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-accent px-4 text-sm font-semibold whitespace-nowrap text-on-accent">
             {t.common.signup}
           </Link>
         )}

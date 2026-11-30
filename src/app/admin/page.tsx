@@ -100,7 +100,7 @@ function Todo({ href, n, label, done }: { href: string; n: number; label: string
   }
   return (
     <Link href={href} className="press flex items-center gap-3 rounded-[24px] bg-tag p-4 shadow-[0_14px_34px_-18px_rgba(138,83,0,0.35)]">
-      <span className="flex size-9 flex-none items-center justify-center rounded-full bg-accent font-display text-lg text-white tabular-nums">{n > 1 ? n : "!"}</span>
+      <span className="flex size-9 flex-none items-center justify-center rounded-full bg-accent font-display text-lg text-on-accent tabular-nums">{n > 1 ? n : "!"}</span>
       <span className="flex-1 text-sm font-semibold text-tag-ink">{label}</span>
       <span aria-hidden className="text-tag-ink">→</span>
     </Link>
