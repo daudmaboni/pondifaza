@@ -24,13 +24,13 @@ export function CopyButton({
   }
 
   const look =
-    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : "bg-accent text-ink";
+    state === "ok" ? "bg-won text-white" : state === "fail" ? "bg-danger text-white" : "bg-accent text-white";
   return (
     <button
       type="button"
       onClick={copy}
       aria-live="polite"
-      className={`press h-12 rounded-xl px-4 text-sm font-extrabold ${look} ${className}`}
+      className={`press h-11 rounded-full px-5 text-sm font-semibold ${look} ${className}`}
     >
       {state === "ok" ? t.slip.copied : state === "fail" ? t.slip.copyFailed : (label ?? t.slip.copy)}
     </button>

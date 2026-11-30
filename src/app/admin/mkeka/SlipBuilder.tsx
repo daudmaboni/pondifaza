@@ -102,7 +102,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       </section>
 
       <section className="rounded-2xl bg-card p-4">
-        <h2 className="mb-2 font-bold">Mkeka ({picks.length})</h2>
+        <h2 className="mb-2 font-semibold">Mkeka ({picks.length})</h2>
         {picks.length === 0 && <p className="text-sm text-muted">Chagua mechi kutoka orodha hapa chini.</p>}
         <ul className="flex flex-col gap-2">
           {picks.map((p, i) => (
@@ -127,15 +127,15 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
               <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
               <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
                 onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
-                className={`h-11 w-20 rounded-lg border bg-card px-2 text-center font-bold ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line"}`} />
-              <button onClick={() => remove(i)} className="press h-11 rounded-lg px-3 text-sm font-bold text-danger">Ondoa</button>
+                className={`h-11 w-20 rounded-lg border bg-card px-2 text-center font-semibold ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line"}`} />
+              <button onClick={() => remove(i)} className="press h-11 rounded-lg px-3 text-sm font-semibold text-danger">Ondoa</button>
             </li>
           ))}
         </ul>
         {picks.length > 0 && (
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="text-sm">Odds jumla <strong className="font-display text-2xl">{total.toFixed(2)}</strong></p>
-            <button disabled={!valid || pending} onClick={publish} className="press h-12 rounded-xl bg-accent px-5 font-extrabold shadow-[0_2px_0_var(--color-accent-deep)]">
+            <button disabled={!valid || pending} onClick={publish} className="press h-12 rounded-xl bg-accent px-5 font-semibold text-white">
               {pending ? "Inaweka…" : `Weka mkeka wa ${tier === "vip" ? "VIP" : "bure"}`}
             </button>
           </div>
@@ -145,7 +145,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       </section>
 
       <section className="rounded-2xl bg-card p-4">
-        <label htmlFor="q" className="mb-2 block font-bold">Tafuta mechi</label>
+        <label htmlFor="q" className="mb-2 block font-semibold">Tafuta mechi</label>
         <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Timu, ligi au nchi…"
           className="mb-3 h-12 w-full rounded-xl border border-line px-3" />
         {loadError && <p className="text-sm font-semibold text-lost">Imeshindikana kupata mechi: {loadError}</p>}
@@ -153,8 +153,8 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         {fixtures && shown.length === 0 && (
           <div className="text-sm text-ink-2">
             Hakuna mechi {query ? <>ya &ldquo;<strong>{query}</strong>&rdquo;</> : ""} ambayo bado haijaanza.{" "}
-            {query && <button onClick={() => setQuery("")} className="font-bold text-pitch underline">Futa utafutaji</button>}
-            {dates.length > 1 && date === dates[0].value && <> · <button onClick={() => setDate(dates[1].value)} className="font-bold text-pitch underline">Angalia kesho</button></>}
+            {query && <button onClick={() => setQuery("")} className="font-semibold text-pitch underline">Futa utafutaji</button>}
+            {dates.length > 1 && date === dates[0].value && <> · <button onClick={() => setDate(dates[1].value)} className="font-semibold text-pitch underline">Angalia kesho</button></>}
           </div>
         )}
         <ul className="flex flex-col divide-y divide-line">
@@ -162,9 +162,9 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
             <li key={f.id}>
               <button onClick={() => add(f)}
                 className="press flex w-full items-center gap-3 py-2.5 text-left">
-                <span className="w-12 text-sm font-bold text-pitch">{time(f.kickoffAt)}</span>
+                <span className="w-12 text-sm font-semibold text-pitch">{time(f.kickoffAt)}</span>
                 <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
-                <span className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-extrabold">+ Ongeza</span>
+                <span className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white">+ Ongeza</span>
               </button>
             </li>
           ))}
@@ -174,7 +174,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       {removed && (
         <div role="status" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-lg">
           <span>Umeondoa {removed.draft.fixture.home} vs {removed.draft.fixture.away}</span>
-          <button onClick={undo} className="press font-extrabold text-accent">Rudisha</button>
+          <button onClick={undo} className="press font-semibold text-accent">Rudisha</button>
         </div>
       )}
     </div>
@@ -195,7 +195,7 @@ function Seg({ value, onChange, options }: { value: string; onChange: (v: string
     <div className="flex rounded-xl bg-card p-1">
       {options.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)} aria-pressed={o.value === value}
-          className={`press min-h-10 rounded-lg px-4 text-sm font-bold ${o.value === value ? "bg-pitch text-white" : "text-ink-2"}`}>
+          className={`press min-h-10 rounded-lg px-4 text-sm font-semibold ${o.value === value ? "bg-pitch text-white" : "text-ink-2"}`}>
           {o.label}
         </button>
       ))}

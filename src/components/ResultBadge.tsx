@@ -17,10 +17,10 @@ export function ResultBadge({ state, small = false }: { state: PickState; small?
   if (small) {
     const sym = state === "won" ? "✓" : state === "lost" ? "✕" : state === "void" ? "V" : "…";
     return (
-      <span aria-label={l.text} className={`flex size-5 items-center justify-center rounded-md text-[11px] font-extrabold ${l.cls}`}>
+      <span aria-label={l.text} className={`flex size-5 items-center justify-center rounded-full text-[10px] font-semibold ${l.cls}`}>
         {sym}
       </span>
     );
   }
-  return <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${l.cls}`}>{l.text}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${l.cls}`}>{l.text}</span>;
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LangSwitch } from "./LangSwitch";
 
 /**
- * Green top bar. On phones it slides away while scrolling down and comes back
+ * Forest-green top panel. On phones it slides away while scrolling down and comes back
  * on scroll up, so the slip gets the screen (Glide rule 9: give the page back).
  */
 /** `langSwitch` puts the SW | EN pill top-right; pages that need that spot place it themselves. */
@@ -26,11 +26,11 @@ export function AppHeader({ children, sticky = true, langSwitch = true }: { chil
 
   return (
     <header
-      className={`sticky top-0 z-20 bg-field-deep text-white transition-transform duration-300 ease-out lg:static lg:bg-transparent ${
+      className={`forest sticky top-0 z-20 rounded-b-[24px] text-white transition-transform duration-300 ease-out lg:static lg:rounded-none ${
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),14px)] lg:max-w-6xl lg:px-8 lg:pt-8">
+      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),14px)] lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-6">
         {langSwitch ? (
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">{children}</div>

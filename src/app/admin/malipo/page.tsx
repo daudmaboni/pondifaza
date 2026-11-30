@@ -12,7 +12,7 @@ export default async function Payments() {
 
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl font-extrabold">MALIPO</h1>
+      <h1 className="font-display text-3xl font-medium">MALIPO</h1>
       <p className="text-sm text-ink-2">
         Linganisha kila namba ya muamala na SMS/statement ya Lipa Namba kabla ya kuthibitisha. Hakikisha kiasi kinalingana na pasi.
       </p>
@@ -28,7 +28,7 @@ export default async function Payments() {
 
       {done.length > 0 && (
         <>
-          <h2 className="mt-3 font-bold">Yaliyoshughulikiwa karibuni</h2>
+          <h2 className="mt-3 font-semibold">Yaliyoshughulikiwa karibuni</h2>
           <div className="overflow-x-auto rounded-2xl bg-card">
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-muted"><tr><th className="p-3">Mteja</th><th className="p-3">Muamala</th><th className="p-3">Kiasi</th><th className="p-3">Hali</th></tr></thead>
@@ -38,7 +38,7 @@ export default async function Payments() {
                     <td className="p-3">{p.userName}</td>
                     <td className="p-3 font-mono">{p.reference}</td>
                     <td className="p-3">{tzs(p.amountTzs)}</td>
-                    <td className={`p-3 font-bold ${p.status === "paid" ? "text-won" : "text-lost"}`}>{p.status === "paid" ? "Imelipwa" : "Imekataliwa"}</td>
+                    <td className={`p-3 font-semibold ${p.status === "paid" ? "text-won" : "text-lost"}`}>{p.status === "paid" ? "Imelipwa" : "Imekataliwa"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -19,7 +19,7 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   const t = useT();
   const look = {
-    accent: "bg-accent text-ink shadow-[0_2px_0_var(--color-accent-deep)]",
+    accent: "bg-accent text-white",
     pitch: "bg-pitch text-white",
     danger: "border-2 border-danger text-danger bg-white",
     ghost: "bg-transparent text-ink-2",
@@ -29,7 +29,7 @@ export function SubmitButton({
       type="submit"
       disabled={disabled || pending}
       aria-busy={pending}
-      className={`press h-[54px] w-full rounded-2xl text-base font-extrabold ${look} ${className}`}
+      className={`press h-[54px] w-full rounded-2xl text-base font-semibold ${look} ${className}`}
     >
       {pending ? (pendingLabel ?? t.common.sending) : children}
     </button>

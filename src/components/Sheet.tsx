@@ -49,7 +49,7 @@ export function Sheet({
         }`}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-2xl font-extrabold">{title}</h2>
+          <h2 className="font-display text-2xl font-medium">{title}</h2>
           <button onClick={onClose} aria-label={t.common.close} className="press flex size-11 items-center justify-center rounded-xl bg-ground">
             <CloseIcon size={20} />
           </button>

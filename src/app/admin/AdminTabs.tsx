@@ -22,7 +22,7 @@ export function AdminTabs() {
             key={t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-11 flex-none items-center px-3 text-sm font-bold ${
+            className={`flex min-h-11 flex-none items-center px-3 text-sm font-semibold ${
               on ? "text-accent shadow-[inset_0_-3px_0_var(--color-accent)]" : "text-pitch-ink"
             }`}
           >

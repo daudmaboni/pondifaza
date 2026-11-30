@@ -18,12 +18,12 @@ export function ResolveForm({ pickId, suggested }: { pickId: string; suggested: 
   if (msg?.ok) return <p className="text-sm font-semibold text-won">✓ {msg.text}</p>;
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-xs font-bold text-ink-2" htmlFor={`r-${pickId}`}>Sababu (itaonekana kwenye rekodi)</label>
+      <label className="text-xs font-semibold text-ink-2" htmlFor={`r-${pickId}`}>Sababu (itaonekana kwenye rekodi)</label>
       <input id={`r-${pickId}`} value={reason} onChange={(e) => setReason(e.target.value)} className="h-11 rounded-lg border border-line px-3 text-sm" />
       <div className="flex gap-2">
-        <button disabled={pending} onClick={() => act("void")} className="press h-11 flex-1 rounded-lg bg-pitch font-bold text-white">Void</button>
-        <button disabled={pending} onClick={() => act("won")} className="press h-11 rounded-lg bg-won-soft px-4 font-bold text-won">Imeshinda</button>
-        <button disabled={pending} onClick={() => act("lost")} className="press h-11 rounded-lg bg-lost-soft px-4 font-bold text-lost">Imeliwa</button>
+        <button disabled={pending} onClick={() => act("void")} className="press h-11 flex-1 rounded-lg bg-pitch font-semibold text-white">Void</button>
+        <button disabled={pending} onClick={() => act("won")} className="press h-11 rounded-lg bg-won-soft px-4 font-semibold text-won">Imeshinda</button>
+        <button disabled={pending} onClick={() => act("lost")} className="press h-11 rounded-lg bg-lost-soft px-4 font-semibold text-lost">Imeliwa</button>
       </div>
       {msg && !msg.ok && <p className="text-sm font-semibold text-lost">{msg.text}</p>}
     </div>

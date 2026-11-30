@@ -45,14 +45,14 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
           </p>
         )}
         <div>
-          <label htmlFor="code" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.codeLabel}</label>
+          <label htmlFor="code" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.signup.codeLabel}</label>
           <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={Boolean(errs.code)} aria-describedby="code-err"
             className={`${input} text-center tracking-[10px]`} placeholder="••••••" />
           <FieldError id="code-err" msg={errs.code} />
         </div>
         <div>
-          <label htmlFor="pin" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.newPinLabel}</label>
+          <label htmlFor="pin" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.signup.newPinLabel}</label>
           <input id="pin" name="pin" type="password" inputMode="numeric" maxLength={4} value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} aria-invalid={Boolean(errs.pin)} aria-describedby="pin-err"
             className={`${input} text-center tracking-[14px]`} placeholder="••••" />
@@ -61,7 +61,7 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
         <SubmitButton disabled={code.length !== 6 || pin.length !== 4} pendingLabel={t.signup.confirming}>{t.signup.confirm}</SubmitButton>
         <p className="text-center text-[13px] text-muted">
           {t.signup.noCode}{" "}
-          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="tap font-extrabold text-pitch">{t.signup.restart}</Link>
+          <Link href={mode === "reset" ? "/jisajili?mode=reset" : "/jisajili"} className="tap font-semibold text-pitch">{t.signup.restart}</Link>
         </p>
       </form>
     );
@@ -73,7 +73,7 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
       <input type="hidden" name="mode" value={mode} />
       {mode === "signup" && (
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.signup.nameLabel}</label>
+          <label htmlFor="name" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.signup.nameLabel}</label>
           <div className="relative">
             <input id="name" name="name" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)}
               aria-invalid={Boolean(errs.name)} aria-describedby="name-err" className={input} placeholder={t.signup.namePlaceholder} />
@@ -83,7 +83,7 @@ export function SignupForm({ mode, next }: { mode: "signup" | "reset"; next: str
         </div>
       )}
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.common.phoneLabel}</label>
+        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.common.phoneLabel}</label>
         <div className="relative">
           <input id="phone" name="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
             aria-invalid={Boolean(errs.phone)} aria-describedby="phone-err" className={input} placeholder="0712 345 678" />

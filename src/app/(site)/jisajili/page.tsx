@@ -22,8 +22,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-white/10"><BackIcon size={20} /></Link>
-          <h1 className="font-display text-2xl font-extrabold">{mode === "reset" ? t.signup.titleReset : t.signup.title}</h1>
+          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full bg-white/10"><BackIcon size={20} /></Link>
+          <h1 className="font-display text-2xl font-medium">{mode === "reset" ? t.signup.titleReset : t.signup.title}</h1>
         </div>
       </AppHeader>
       <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-4 px-4 pt-5">
@@ -33,7 +33,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         <SignupForm mode={mode} next={next} />
         {mode === "signup" && (
           <p className="text-center text-[13px] text-muted">
-            {t.signup.haveAccount} <Link href={`/ingia?next=${encodeURIComponent(next)}`} className="tap font-extrabold text-pitch">{t.signup.loginWithPin}</Link>
+            {t.signup.haveAccount} <Link href={`/ingia?next=${encodeURIComponent(next)}`} className="tap font-semibold text-pitch">{t.signup.loginWithPin}</Link>
           </p>
         )}
         <p className="text-center text-[11px] text-muted">{t.signup.age}</p>

@@ -14,8 +14,8 @@ export function PayForm({ plan }: { plan: string }) {
   return (
     <form action={action} className="flex flex-col gap-3.5">
       <input type="hidden" name="plan" value={plan} />
-      <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
-        <label htmlFor="reference" className="text-[13px] font-bold text-ink-2">{t.pay.step2}</label>
+      <section className="flex flex-col gap-2.5 card p-5">
+        <label htmlFor="reference" className="text-[13px] font-semibold text-ink-2">{t.pay.step2}</label>
         <input
           id="reference" name="reference" value={ref} onChange={(ev) => setRef(ev.target.value)} autoCapitalize="characters"
           aria-invalid={Boolean(e.reference)} aria-describedby="ref-help"

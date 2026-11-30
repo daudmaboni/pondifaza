@@ -42,7 +42,7 @@ export default async function AdminHome() {
         {cards.map((c) => (
           <div key={c.label} className="rounded-2xl bg-card p-4">
             <p className="text-xs font-semibold text-muted">{c.label}</p>
-            <p className="font-display text-3xl font-extrabold">{c.value}</p>
+            <p className="font-display text-3xl font-medium">{c.value}</p>
           </div>
         ))}
       </section>
@@ -55,17 +55,17 @@ export default async function AdminHome() {
       </section>
 
       <section className="rounded-2xl bg-card p-4">
-        <h2 className="font-bold">Matokeo ya mechi</h2>
+        <h2 className="font-semibold">Matokeo ya mechi</h2>
         <p className="mb-3 text-sm text-muted">Yanajiendesha kila dakika 15 kupitia cron. Bonyeza kama unataka kuangalia sasa hivi.</p>
         <SettleButton />
       </section>
 
       <section className="rounded-2xl bg-card p-4">
-        <h2 className="mb-2 font-bold">Mipangilio</h2>
+        <h2 className="mb-2 font-semibold">Mipangilio</h2>
         <ul className="space-y-1.5 text-sm">
           {setup.map((x) => (
             <li key={x.text} className="flex items-center gap-2">
-              <span className={`rounded-md px-1.5 py-0.5 text-xs font-extrabold ${x.ok ? "bg-won-soft text-won" : "bg-[#FFF4C2] text-[#8a6700]"}`}>
+              <span className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${x.ok ? "bg-won-soft text-won" : "bg-[#FFF4C2] text-[#8a6700]"}`}>
                 {x.ok ? "Tayari" : "Bado"}
               </span>
               {x.text}
@@ -81,7 +81,7 @@ export default async function AdminHome() {
 function Todo({ href, n, label }: { href: string; n: number; label: string }) {
   return (
     <Link href={href} className={`press flex items-center gap-3 rounded-2xl p-4 ${n ? "bg-[#FFF4C2]" : "bg-card"}`}>
-      {n > 0 && <span className="font-display text-3xl font-extrabold">{n > 1 ? n : "!"}</span>}
+      {n > 0 && <span className="font-display text-3xl font-medium">{n > 1 ? n : "!"}</span>}
       <span className="text-sm font-semibold">{n > 1 ? label : label}</span>
     </Link>
   );

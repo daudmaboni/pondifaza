@@ -29,13 +29,13 @@ export function LoginForm({ next }: { next: string }) {
     <form action={(fd) => { try { localStorage.setItem("pf_phone", phone); } catch {} return action(fd); }} className="flex flex-col gap-3.5">
       <input type="hidden" name="next" value={next} />
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.common.phoneLabel}</label>
+        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.common.phoneLabel}</label>
         <input id="phone" name="phone" type="tel" autoComplete="tel" value={phone} onChange={(ev) => setPhone(ev.target.value)}
           aria-invalid={Boolean(e.phone)} className={input} placeholder="0712 345 678" />
         {e.phone && <p className="mt-1.5 text-[13px] font-semibold text-danger">{e.phone}</p>}
       </div>
       <div>
-        <label htmlFor="pin" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.login.pinLabel}</label>
+        <label htmlFor="pin" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.login.pinLabel}</label>
         <input id="pin" name="pin" type="password" inputMode="numeric" maxLength={4} value={pin}
           onChange={(ev) => setPin(ev.target.value.replace(/\D/g, ""))} aria-invalid={Boolean(e.pin)}
           className={`${input} text-center tracking-[14px]`} placeholder="••••" />
@@ -44,7 +44,7 @@ export function LoginForm({ next }: { next: string }) {
       {e.form && <p className="rounded-xl bg-lost-soft px-3 py-2 text-sm font-semibold text-lost">{e.form}</p>}
       <SubmitButton disabled={!normalizePhone(phone) || pin.length !== 4} pendingLabel={t.login.pending}>{t.login.submit}</SubmitButton>
       <p className="text-center text-[13px] text-muted">
-        <Link href="/jisajili?mode=reset" className="tap font-extrabold text-pitch">{t.login.forgotPin}</Link>
+        <Link href="/jisajili?mode=reset" className="tap font-semibold text-pitch">{t.login.forgotPin}</Link>
       </p>
     </form>
   );

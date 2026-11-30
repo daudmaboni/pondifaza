@@ -1,50 +1,49 @@
 @import "tailwindcss";
-@import "@fontsource/barlow/400.css";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/600.css";
-@import "@fontsource/barlow/700.css";
-@import "@fontsource/barlow-condensed/700.css";
-@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource-variable/inter-tight";
 
 /*
- * Sportsbook palette from the approved design:
- * pitch green for the brand, yellow as the ONE action accent (Glide rule 13),
- * green/orange for won/lost, red only for danger.
+ * Clean light look (ref: Unravel Carbon): off-white page, white cards with a
+ * hairline border, deep forest-green panels for the header and VIP, one solid
+ * green for actions, a teal-green gradient only for the highlight card.
+ * Green/orange stay for won/lost, red only for danger.
  */
 @theme {
-  --color-pitch: #0b4d2c;
-  --color-pitch-2: #0e5e37;
-  --color-pitch-ink: #b9d3c4;
-  --color-accent: #ffd60a;
-  --color-accent-deep: #c9a600;
-  --color-ground: #e9eeea;
+  --color-pitch: #0f6b49;
+  --color-pitch-2: #12573d;
+  --color-pitch-ink: #a9c2b3;
+  --color-accent: #128a5c;
+  --color-accent-deep: #0b6b47;
+  --color-mint: #7fe0b0;
+  --color-ground: #f4f5f2;
   --color-card: #ffffff;
-  --color-ink: #0f1a14;
-  --color-ink-2: #3d4a43;
-  --color-muted: #5e6b64;
-  --color-line: #dde3df;
+  --color-ink: #0d1813;
+  --color-ink-2: #39443e;
+  --color-muted: #69736d;
+  --color-line: #e3e7e3;
   --color-won: #12a150;
-  --color-won-soft: #e3f5ea;
+  --color-won-soft: #e4f5ea;
   --color-lost: #d9480f;
-  --color-lost-soft: #fde8df;
-  --color-void: #c5cec9;
-  --color-vip: #111111;
+  --color-lost-soft: #fdebe3;
+  --color-void: #cdd4d0;
+  --color-vip: #0d1813;
   --color-vip-2: #1c1c1c;
   --color-gold: #e0a800;
   --color-danger: #c92a2a;
 
-  /* Matchday look: the customer pages sit on the pitch, slips are paper tickets. */
-  --color-field: #07140d;
-  --color-field-2: #091910;
-  --color-field-deep: #030a06;
-  --color-on-field: #e4efe8;
-  --color-on-field-2: #9fc2ad;
-  --color-chalk: #f1f4f1;
-  --color-gold-foil: #e8bd4f;
-  --color-vip-ink: #11281b;
+  /* Forest panels (header, VIP). */
+  --color-field: #f4f5f2;
+  --color-field-2: #eef0ec;
+  --color-field-deep: #0a1c14;
+  --color-forest: #0a1c14;
+  --color-forest-2: #10291d;
+  --color-on-field: #e6efe9;
+  --color-on-field-2: #a3bcad;
+  --color-chalk: #f2f4f1;
+  --color-gold-foil: #7fe0b0;
+  --color-vip-ink: #0d2419;
 
-  --font-sans: "Barlow", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  --font-sans: "Inter Tight Variable", system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", system-ui, sans-serif;
 
   /* Glide motion tokens: press ~0.16s, reveal ~0.7s, ease-out. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,76 +57,41 @@ body {
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
 }
 
-/*
- * Customer pages: a night match. Near-black pitch with faint mown stripes,
- * lit from the top by a green floodlight glow (high-stakes, not cartoon grass).
- */
+/* Big headings and numbers: tight and light, the way the reference does it. */
+.font-display {
+  letter-spacing: -0.025em;
+}
+
+/* Customer pages: plain light page. */
 .field {
-  background-color: var(--color-field);
-  background-image:
-    radial-gradient(120% 60% at 50% -10%, rgba(18, 161, 80, 0.28), transparent 60%),
-    repeating-linear-gradient(
-      180deg,
-      var(--color-field) 0 72px,
-      var(--color-field-2) 72px 144px
-    );
-  background-attachment: fixed, scroll;
-  /* On the pitch, "ink" means light text; paper surfaces switch it back below. */
-  --color-ink: #f2f7f3;
-  --color-ink-2: #cfe1d6;
-  --color-muted: #9fc2ad;
-  --color-pitch: #ffffff;
-  color: var(--color-ink);
-}
-.field .bg-card,
-.field .bg-white,
-.field .bg-accent,
-.field .bg-chalk,
-.field .bg-won-soft,
-.field .bg-lost-soft,
-.field input,
-.field select,
-.field textarea {
-  --color-ink: #0f1a14;
-  --color-ink-2: #3d4a43;
-  --color-muted: #5e6b64;
-  --color-pitch: #0b4d2c;
+  background: var(--color-ground);
   color: var(--color-ink);
 }
 
-/*
- * Tickets: two halves with round bites at the tear line, like a betting coupon.
- * The bites are cut with masks so the pitch shows through them.
- */
-.ticket-top {
-  border-radius: 18px 18px 0 0;
-  -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 11px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 11px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 11px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+/* Deep forest panel with a soft green glow from the top right. */
+.forest {
+  background-color: var(--color-forest);
+  background-image:
+    radial-gradient(90% 120% at 100% 0%, rgba(46, 196, 128, 0.22), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgba(18, 138, 92, 0.18), transparent 70%);
+  color: #fff;
 }
-.ticket-stub {
-  position: relative;
-  border-radius: 0 0 18px 18px;
-  -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 11px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 11px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 11px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+
+/* The one highlight surface: teal-green gradient, white text. */
+.glow {
+  background: linear-gradient(150deg, #0c5a42 0%, #14916a 52%, #4fcf98 100%);
+  color: #fff;
 }
-.ticket-stub::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 18px;
-  right: 18px;
-  border-top: 2px dashed var(--tear, #d3dbd6);
-}
-/* A ticket that hasn't been printed yet: dashed outline on the pitch. */
-.ticket-ghost {
-  border: 2px dashed rgba(228, 239, 232, 0.35);
-  border-radius: 18px;
+
+/* White card with a hairline border and a whisper of shadow. */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(13, 24, 19, 0.04);
 }
 
 /* A button looks like one and moves when pressed (Glide rule 4). */
@@ -144,7 +108,7 @@ body {
 
 /* Skeleton: show the page's shape while loading (Glide rule 12). */
 .skeleton {
-  background: linear-gradient(90deg, #dfe5e1 0%, #eef2ef 50%, #dfe5e1 100%);
+  background: linear-gradient(90deg, #e8ebe7 0%, #f3f5f2 50%, #e8ebe7 100%);
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
   border-radius: 12px;
@@ -192,17 +156,10 @@ body {
   .translate-y-0 { transform: translateY(0); }
 }
 
-.field .skeleton {
-  background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.06) 100%);
-  background-size: 200% 100%;
-  border-radius: 18px;
-}
-
-/* Scoreboard panel: dark glass with a thin green edge, for live numbers. */
+/* Score panel on light pages. */
 .scoreboard {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(61, 220, 132, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: #fff;
+  border: 1px solid var(--color-line);
 }
 
 /* LIVE indicator: a slow pulse, so it reads as "now" without nagging. */

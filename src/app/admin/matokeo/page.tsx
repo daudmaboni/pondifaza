@@ -8,7 +8,7 @@ export default async function Review() {
   const flagged = await getStore().listFlaggedPicks();
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl font-extrabold">MECHI ZA KUAMUA</h1>
+      <h1 className="font-display text-3xl font-medium">MECHI ZA KUAMUA</h1>
       <p className="text-sm text-ink-2">
         Hizi ni mechi ambazo mfumo haukuweza kuamua wenyewe (imeahirishwa, imesitishwa, matokeo hayapo…). Kawaida: imeahirishwa = void.
       </p>
@@ -17,10 +17,10 @@ export default async function Review() {
         {flagged.map((p) => (
           <li key={p.id} className="flex flex-col gap-3 rounded-2xl bg-card p-4">
             <div>
-              <p className="text-xs font-bold text-muted">{dayLabel(p.slipDate)} · {p.tier === "vip" ? "VIP" : "Bure"} · {p.league} · {timeHM(p.kickoffAt)}</p>
-              <p className="font-bold">{p.home} vs {p.away}</p>
+              <p className="text-xs font-semibold text-muted">{dayLabel(p.slipDate)} · {p.tier === "vip" ? "VIP" : "Bure"} · {p.league} · {timeHM(p.kickoffAt)}</p>
+              <p className="font-semibold">{p.home} vs {p.away}</p>
               <p className="text-sm text-ink-2">{selectionLabel(p.selection, p.home, p.away)} @ {p.odds.toFixed(2)}</p>
-              <p className="mt-1 inline-block rounded-md bg-[#FFF4C2] px-2 py-0.5 text-xs font-bold text-[#8a6700]">{p.reviewReason}</p>
+              <p className="mt-1 inline-block rounded-md bg-[#FFF4C2] px-2 py-0.5 text-xs font-semibold text-[#8a6700]">{p.reviewReason}</p>
             </div>
             <ResolveForm pickId={p.id} suggested={p.reviewReason ?? ""} />
           </li>

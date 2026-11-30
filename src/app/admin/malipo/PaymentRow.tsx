@@ -43,22 +43,22 @@ export function PaymentRow({ row }: { row: Row }) {
     <li className="flex flex-col gap-3 rounded-2xl bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-bold">{row.userName} <span className="font-normal text-muted">{row.userPhone}</span></p>
+          <p className="font-semibold">{row.userName} <span className="font-normal text-muted">{row.userPhone}</span></p>
           <p className="text-sm text-ink-2">{row.planName} · <strong>{row.amount}</strong> · {row.created}</p>
         </div>
-        <p className="rounded-lg bg-ground px-2.5 py-1.5 font-mono text-base font-bold tracking-wide">{row.reference}</p>
+        <p className="rounded-lg bg-ground px-2.5 py-1.5 font-mono text-base font-semibold ">{row.reference}</p>
       </div>
       {state === "rejecting" ? (
         <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-sm text-white">
           <span>Inakataliwa…</span>
-          <button onClick={undo} className="press font-extrabold text-accent">Rudisha</button>
+          <button onClick={undo} className="press font-semibold text-accent">Rudisha</button>
         </div>
       ) : (
         <div className="flex gap-2">
-          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-xl bg-accent font-extrabold">
+          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-xl bg-accent font-semibold text-white">
             {pending ? "Inathibitisha…" : "Thibitisha · fungua VIP"}
           </button>
-          <button disabled={pending} onClick={reject} className="press h-12 rounded-xl border-2 border-danger px-4 font-bold text-danger">
+          <button disabled={pending} onClick={reject} className="press h-12 rounded-xl border-2 border-danger px-4 font-semibold text-danger">
             Kataa malipo
           </button>
         </div>

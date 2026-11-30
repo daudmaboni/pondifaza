@@ -27,19 +27,19 @@ export function AdminLoginForm() {
   return (
     <form action={(fd) => { try { localStorage.setItem("pf_phone", phone); } catch {} return action(fd); }} className="flex flex-col gap-3.5">
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.common.phoneLabel}</label>
+        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.common.phoneLabel}</label>
         <input id="phone" name="phone" type="tel" autoComplete="username" value={phone} onChange={(ev) => setPhone(ev.target.value)}
           aria-invalid={Boolean(e.phone)} className={input} placeholder="0712 345 678" />
         {e.phone && <p className="mt-1.5 text-[13px] font-semibold text-danger">{e.phone}</p>}
       </div>
       <div>
-        <label htmlFor="password" className="mb-1.5 block text-[13px] font-bold text-ink-2">{t.adminLogin.password}</label>
+        <label htmlFor="password" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.adminLogin.password}</label>
         <div className="relative">
           <input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password"
             autoCapitalize="off" autoCorrect="off" spellCheck={false} value={password}
             onChange={(ev) => setPassword(ev.target.value)} aria-invalid={Boolean(e.password)} className={`${input} pr-20`} />
           <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show}
-            className="press absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-3 py-2 text-[13px] font-bold text-pitch">
+            className="press absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-3 py-2 text-[13px] font-semibold text-pitch">
             {show ? t.adminLogin.hide : t.adminLogin.show}
           </button>
         </div>
