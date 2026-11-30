@@ -2,13 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { setLang } from "@/app/actions/lang";
-import { LANGS } from "@/lib/i18n";
+import { LANGS, LANG_COOKIE } from "@/lib/i18n";
 import { useLang, useT } from "./LangProvider";
 
+function saveLang(l: string) {
+  document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
+
 /**
- * SW | EN pill. The choice is saved in a cookie, so the next visit (and the
- * server) already knows it. Tap feedback is instant; the page re-renders after.
+ * SW | EN pill. The choice is saved in a cookie right here in the browser (no
+ * server action), so a tab opened before a new version went live keeps working.
+ * The server reads the cookie on the refresh that follows.
  */
 export function LangSwitch({ tone = "dark", desktop = false }: { tone?: "dark" | "light"; desktop?: boolean }) {
   const lang = useLang();
@@ -18,10 +22,8 @@ export function LangSwitch({ tone = "dark", desktop = false }: { tone?: "dark" |
 
   function choose(l: string) {
     if (l === lang || pending) return;
-    start(async () => {
-      await setLang(l);
-      router.refresh();
-    });
+    saveLang(l);
+    start(() => router.refresh());
   }
 
   const wrap = tone === "dark" ? "glass-track" : "bg-ground";
