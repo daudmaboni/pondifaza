@@ -2,45 +2,51 @@
 @import "@fontsource-variable/inter-tight";
 
 /*
- * Clean light look (ref: Unravel Carbon): off-white page, white cards with a
- * hairline border, deep forest-green panels for the header and VIP, one solid
- * green for actions, a teal-green gradient only for the highlight card.
- * Green/orange stay for won/lost, red only for danger.
+ * Soft-card look (ref: "My Wallet" app shots): cool grey-blue page, white
+ * cards with big radius and a soft floating shadow, black pill buttons,
+ * green for money and wins, a violet gem accent for VIP, cream-yellow tags
+ * for "Popular" / "Best value". Orange stays for lost, red only for danger.
  */
 @theme {
-  --color-pitch: #0f6b49;
-  --color-pitch-2: #12573d;
-  --color-pitch-ink: #a9c2b3;
-  --color-accent: #128a5c;
-  --color-accent-deep: #0b6b47;
-  --color-mint: #7fe0b0;
-  --color-ground: #f4f5f2;
+  --color-pitch: #111318;
+  --color-pitch-2: #1d2027;
+  --color-pitch-ink: #9aa1ad;
+  --color-accent: #111318;
+  --color-accent-deep: #000000;
+  --color-mint: #7c3aed;
+  --color-ground: #e9edf2;
   --color-card: #ffffff;
-  --color-ink: #0d1813;
-  --color-ink-2: #39443e;
-  --color-muted: #69736d;
-  --color-line: #e3e7e3;
-  --color-won: #12a150;
-  --color-won-soft: #e4f5ea;
-  --color-lost: #d9480f;
-  --color-lost-soft: #fdebe3;
-  --color-void: #cdd4d0;
-  --color-vip: #0d1813;
-  --color-vip-2: #1c1c1c;
+  --color-ink: #0f1115;
+  --color-ink-2: #3b414b;
+  --color-muted: #7a828e;
+  --color-line: #e5e9ef;
+  --color-won: #16a34a;
+  --color-won-soft: #e5f6eb;
+  --color-lost: #e8590c;
+  --color-lost-soft: #fdede3;
+  --color-void: #cfd5dd;
+  --color-vip: #111318;
+  --color-vip-2: #1d2027;
   --color-gold: #e0a800;
-  --color-danger: #c92a2a;
+  --color-danger: #d92d2d;
 
-  /* Forest panels (header, VIP). */
-  --color-field: #f4f5f2;
-  --color-field-2: #eef0ec;
-  --color-field-deep: #0a1c14;
-  --color-forest: #0a1c14;
-  --color-forest-2: #10291d;
-  --color-on-field: #e6efe9;
-  --color-on-field-2: #a3bcad;
-  --color-chalk: #f2f4f1;
-  --color-gold-foil: #7fe0b0;
-  --color-vip-ink: #0d2419;
+  /* VIP gem accent and the cream tag. */
+  --color-gem: #7c3aed;
+  --color-gem-soft: #f1ebfe;
+  --color-tag: #fff3c4;
+  --color-tag-ink: #8a5300;
+
+  /* Old dark-panel names, now mapped onto the light theme. */
+  --color-field: #e9edf2;
+  --color-field-2: #e2e7ed;
+  --color-field-deep: #111318;
+  --color-forest: #111318;
+  --color-forest-2: #1d2027;
+  --color-on-field: #3b414b;
+  --color-on-field-2: #7a828e;
+  --color-chalk: #f3f5f8;
+  --color-gold-foil: #7c3aed;
+  --color-vip-ink: #111318;
 
   --font-sans: "Inter Tight Variable", system-ui, sans-serif;
   --font-display: "Inter Tight Variable", system-ui, sans-serif;
@@ -60,103 +66,108 @@ body {
   font-feature-settings: "ss01", "cv11";
 }
 
-/* Big headings and numbers: tight and light, the way the reference does it. */
+/* Big headings and numbers: bold and tight, like the wallet balances. */
 .font-display {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+  font-weight: 650;
 }
 
-/* Customer pages: plain light page. */
+/* Customer pages: soft grey-blue page. */
 .field {
-  background: var(--color-ground);
   color: var(--color-ink);
 }
 
-/* On wide screens the page header joins the top nav as one flat panel (no seam). */
-@media (min-width: 64rem) {
-  .forest.forest-flat-lg {
-    background-image: radial-gradient(70% 140% at 85% 100%, rgba(46, 196, 128, 0.14), transparent 65%);
-  }
-}
-
-/* Deep forest panel with a soft green glow from the top right. */
-.forest {
-  background-color: var(--color-forest);
-  background-image:
-    radial-gradient(90% 120% at 100% 0%, rgba(46, 196, 128, 0.22), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgba(18, 138, 92, 0.18), transparent 70%);
-  color: #fff;
-}
-
 /*
- * Liquid glass (iOS 26 style): translucent tint + blur + saturation, a bright
- * specular edge on top and a soft shadow underneath. Content scrolling under
- * the sticky header shows through, frosted.
+ * Top bar: no panel, just the page, frosted when content scrolls under it.
  */
 .glass-forest {
-  background-color: rgba(10, 28, 20, 0.88);
-  background-image:
-    radial-gradient(90% 120% at 100% 0%, rgba(46, 196, 128, 0.2), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgba(18, 138, 92, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px -14px rgba(10, 28, 20, 0.55);
-  color: #fff;
+  background-color: rgba(236, 240, 245, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: var(--color-ink);
 }
 @media (min-width: 64rem) {
   .glass-forest.forest-flat-lg {
-    background-color: var(--color-forest);
-    background-image: radial-gradient(70% 140% at 85% 100%, rgba(46, 196, 128, 0.14), transparent 65%);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
-/* A glass track for pills and segmented controls on a dark panel. */
+/* VIP surface: a white card with a faint violet glow in the corner. */
+.vip-tint {
+  background-color: #fff;
+  background-image:
+    radial-gradient(70% 120% at 100% 0%, rgba(124, 58, 237, 0.09), transparent 60%),
+    radial-gradient(50% 80% at 0% 100%, rgba(253, 224, 120, 0.12), transparent 70%);
+  color: var(--color-ink);
+}
+.forest {
+  background-color: #fff;
+  background-image:
+    radial-gradient(70% 120% at 100% 0%, rgba(124, 58, 237, 0.09), transparent 60%),
+    radial-gradient(50% 80% at 0% 100%, rgba(253, 224, 120, 0.12), transparent 70%);
+  color: var(--color-ink);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.04),
+    0 14px 34px -18px rgba(20, 30, 50, 0.22);
+}
+
+/* Segmented control track (Balance | Top Up | Withdraw). */
 .glass-track {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  background: rgba(255, 255, 255, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 30, 50, 0.05);
 }
 
-/* The selected "lens": bright glass that slides between options. */
+/* The selected option: white pill with a dark outline. */
 .glass-lens {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(236, 244, 239, 0.9));
+  background: #fff;
   box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -1px 1px rgba(10, 28, 20, 0.08),
-    0 6px 16px -6px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 1.5px var(--color-ink),
+    0 4px 10px -6px rgba(20, 30, 50, 0.3);
 }
 
-/* Light glass for floating bars over the light page (bottom tab bar). */
+/* Light glass for floating bars over the page (bottom tab bar). */
 .glass-light {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.74));
+  background: rgba(255, 255, 255, 0.82);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    0 0 0 1px rgba(13, 24, 19, 0.06),
-    0 12px 32px -10px rgba(13, 24, 19, 0.28);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(20, 30, 50, 0.05),
+    0 14px 34px -12px rgba(20, 30, 50, 0.28);
 }
 
-/* The one highlight surface: teal-green gradient, white text. */
+/* Gem chip: the round soft badge that holds an icon, like the coin/diamond chips. */
 .glow {
-  background: linear-gradient(150deg, #0c5a42 0%, #14916a 52%, #4fcf98 100%);
+  background: radial-gradient(circle at 30% 25%, #c4a5ff 0%, #8b5cf6 45%, #6d28d9 100%);
   color: #fff;
 }
+.gem-chip {
+  background: linear-gradient(180deg, #f6f1ff, #ece4fd);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
 
-/* White card with a hairline border and a whisper of shadow. */
+/* White card, big radius, soft floating shadow (no hard border). */
 .card {
   background: #fff;
-  border: 1px solid var(--color-line);
-  border-radius: 20px;
-  box-shadow: 0 1px 2px rgba(13, 24, 19, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.04),
+    0 14px 34px -18px rgba(20, 30, 50, 0.22);
+}
+
+/* Small white round button (back arrow, account chip). */
+.soft-btn {
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.06),
+    0 6px 16px -8px rgba(20, 30, 50, 0.25);
 }
 
 /* A button looks like one and moves when pressed (Glide rule 4). */
@@ -173,7 +184,7 @@ body {
 
 /* Skeleton: show the page's shape while loading (Glide rule 12). */
 .skeleton {
-  background: linear-gradient(90deg, #e8ebe7 0%, #f3f5f2 50%, #e8ebe7 100%);
+  background: linear-gradient(90deg, #dfe4eb 0%, #eef1f5 50%, #dfe4eb 100%);
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
   border-radius: 12px;
@@ -224,7 +235,8 @@ body {
 /* Score panel on light pages. */
 .scoreboard {
   background: #fff;
-  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  box-shadow: 0 14px 34px -18px rgba(20, 30, 50, 0.22);
 }
 
 /* LIVE indicator: a slow pulse, so it reads as "now" without nagging. */

@@ -16,7 +16,7 @@ export function TeamBadge({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-7 flex-none items-center justify-center rounded-full border border-line bg-chalk text-[9px] font-semibold tracking-wide text-ink-2"
+      className="flex size-7 flex-none items-center justify-center rounded-full bg-chalk text-[9px] font-semibold tracking-wide text-ink-2"
     >
       {name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase()}
     </span>
@@ -62,8 +62,8 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
           ))}
         </div>
         <div
-          className={`flex w-[clamp(98px,30vw,116px)] flex-none flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-center ${
-            tint === "won" ? "border-won/30 bg-won-soft" : tint === "lost" ? "border-lost/30 bg-lost-soft" : "border-line bg-chalk"
+          className={`flex w-[clamp(98px,30vw,116px)] flex-none flex-col items-center gap-1 rounded-[18px] border px-2 py-2.5 text-center ${
+            tint === "won" ? "border-won/30 bg-won-soft" : tint === "lost" ? "border-lost/30 bg-lost-soft" : "border-transparent bg-chalk"
           }`}
         >
           <span className="text-[11.5px] leading-tight text-ink-2">{selectionLabel(p.selection, p.home, p.away, lang)}</span>
@@ -86,10 +86,10 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
 export function TicketStub({ count, total, copyText, dark = false }: { count: number; total: number; copyText: string; dark?: boolean }) {
   const t = useT();
   return (
-    <div className={`flex items-center justify-between gap-3 px-5 py-4 ${dark ? "forest" : "border-t border-line bg-chalk/60"}`}>
+    <div className={`flex items-center justify-between gap-3 px-5 py-4 ${dark ? "vip-tint border-t border-line" : "border-t border-line bg-chalk/60"}`}>
       <div>
-        <div className={`text-[12px] ${dark ? "text-on-field-2" : "text-muted"}`}>{t.slip.totalOdds(count)}</div>
-        <div className={`font-display text-[40px] leading-[1.05] font-medium tabular-nums ${dark ? "text-white" : "text-ink"}`}>{odds(total)}</div>
+        <div className={`text-[12px] text-muted`}>{t.slip.totalOdds(count)}</div>
+        <div className={`font-display text-[40px] leading-[1.05] font-medium tabular-nums text-ink`}>{odds(total)}</div>
       </div>
       <CopyButton text={copyText} />
     </div>
@@ -99,8 +99,8 @@ export function TicketStub({ count, total, copyText, dark = false }: { count: nu
 /** Small pill that says which slip this is. */
 export function TierPill({ vip = false, label }: { vip?: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${vip ? "bg-white/10 text-mint" : "bg-won-soft text-accent"}`}>
-      <span className={`size-1.5 rounded-full ${vip ? "bg-mint" : "bg-accent"}`} aria-hidden />
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${vip ? "bg-gem-soft text-gem" : "bg-won-soft text-won"}`}>
+      <span className={`size-1.5 rounded-full ${vip ? "bg-gem" : "bg-won"}`} aria-hidden />
       {label}
     </span>
   );

@@ -15,10 +15,10 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
   const path = usePathname();
   const t = useT();
   return (
-    <header className="sticky top-0 z-30 hidden bg-forest lg:block">
+    <header className="glass-forest sticky top-0 z-30 hidden lg:block">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-8 px-5">
         <Link href="/" aria-label="PondiFaza"><Logo className="text-[24px]" /></Link>
-        <nav aria-label={t.nav.aria} className="flex items-center gap-1">
+        <nav aria-label={t.nav.aria} className="glass-track flex items-center gap-1 rounded-full p-1">
           {NAV_ITEMS.map(({ href, label, Icon, match }) => {
             const on = match(path);
             return (
@@ -28,7 +28,7 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
                 prefetch
                 aria-current={on ? "page" : undefined}
                 className={`press flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors ${
-                  on ? "bg-white/10 text-white" : "text-on-field-2 hover:bg-white/5 hover:text-white"
+                  on ? "glass-lens text-ink" : "text-muted hover:bg-white/60 hover:text-ink"
                 }`}
               >
                 <Icon size={18} />
@@ -40,11 +40,11 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
         <div className="ml-auto flex items-center gap-3">
           <LangSwitch desktop />
           {user ? (
-            <Link href="/akaunti" className="press flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15">
-              {user.vip ? "VIP ✓" : user.firstName}
+            <Link href="/akaunti" className="press flex h-11 items-center rounded-full soft-btn px-4 text-sm font-semibold">
+              {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
             </Link>
           ) : (
-            <Link href="/jisajili" className="press flex h-11 items-center rounded-full bg-mint px-5 text-sm font-semibold text-forest">
+            <Link href="/jisajili" className="press flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white">
               {t.common.signup}
             </Link>
           )}

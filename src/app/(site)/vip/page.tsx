@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { TabHeader } from "@/components/AppHeader";
-import { CheckIcon } from "@/components/icons";
+import { CheckIcon, GemChip } from "@/components/icons";
 import { getStore } from "@/lib/store";
 import { addDays, longDate, tzDate } from "@/lib/format";
 import { PLANS } from "@/lib/config";
@@ -38,40 +38,40 @@ export default async function VipPage() {
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
         <div className="flex flex-col gap-3">
         {vipEnd && (
-          <p className="rounded-[20px] bg-won-soft px-5 py-3.5 text-sm font-semibold text-won">
+          <p className="rounded-[24px] bg-won-soft px-5 py-3.5 text-sm font-semibold text-won">
             {t.vip.active(longDate(vipEnd, lang))}
           </p>
         )}
 
-        <section className="forest rounded-[20px] p-5">
-          <p className="text-[13px] font-medium text-mint">{t.vip.recordTitle}</p>
+        <section className="forest rounded-[24px] p-5">
+          <div className="flex items-center gap-3"><GemChip size={40} /><p className="text-[14px] font-semibold text-ink-2">{t.vip.recordTitle}</p></div>
           {r.total === 0 ? (
             <p className="mt-2 text-[15px] leading-snug text-on-field">
-              <strong className="font-display text-[26px] leading-tight font-medium text-white">{t.record.emptyTitle}</strong><br />
+              <strong className="font-display text-[26px] leading-tight font-medium text-ink">{t.record.emptyTitle}</strong><br />
               {t.record.emptyBody}
             </p>
           ) : (
             <>
               <div className="mt-2 flex items-baseline gap-2.5">
-                <p className="font-display text-[52px] leading-none font-medium">
+                <p className="font-display text-[52px] leading-none text-won">
                   {r.won}<span className="text-[32px] text-on-field-2">/{r.total}</span>
                 </p>
                 <p className="text-sm leading-snug text-on-field">
-                  {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-mint">{avgOdds.toFixed(2)}</strong>
+                  {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-gem">{avgOdds.toFixed(2)}</strong>
                 </p>
               </div>
               <div className="mt-3.5 flex h-[30px] items-end gap-[3px]" aria-hidden>
                 {r.days.map((d, i) => (
                   <span
                     key={d.date}
-                    className={`flex-1 rounded-full ${d.status === "won" ? "bg-mint" : d.status === "lost" ? "bg-lost" : "bg-white/25"}`}
+                    className={`flex-1 rounded-full ${d.status === "won" ? "bg-won" : d.status === "lost" ? "bg-lost" : "bg-line"}`}
                     style={{ height: d.status === "won" ? 16 + ((i * 7) % 14) : d.status === "lost" ? 10 : 6 }}
                   />
                 ))}
               </div>
             </>
           )}
-          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-sm font-semibold text-mint">
+          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-sm font-semibold text-ink">
             {t.vip.seeAll} →
           </Link>
         </section>
@@ -104,7 +104,7 @@ export default async function VipPage() {
 
         <p className="flex flex-wrap justify-center gap-1.5">
           {["M-Pesa", "Mixx by Yas", "Airtel Money", "HaloPesa"].map((m) => (
-            <span key={m} className="rounded-full border border-line bg-card px-3 py-1.5 text-[11px] font-medium text-ink-2">{m}</span>
+            <span key={m} className="rounded-full soft-btn px-3 py-1.5 text-[11px] font-medium text-ink-2">{m}</span>
           ))}
         </p>
         </div>

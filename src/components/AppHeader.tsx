@@ -55,11 +55,11 @@ export async function TabHeader({
         <Link href="/" aria-label="PondiFaza" className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></Link>
         <LangSwitch />
         {user ? (
-          <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full bg-white/10 px-3 text-sm font-semibold whitespace-nowrap sm:px-4">
-            {user.vip ? "VIP ✓" : user.firstName}
+          <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-full soft-btn px-3 text-sm font-semibold whitespace-nowrap sm:px-4">
+            {user.vip ? <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-gem" aria-hidden />VIP</span> : user.firstName}
           </Link>
         ) : (
-          <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-mint px-4 text-sm font-semibold whitespace-nowrap text-forest">
+          <Link href="/jisajili" className="press flex h-11 flex-none items-center rounded-full bg-accent px-4 text-sm font-semibold whitespace-nowrap text-white">
             {t.common.signup}
           </Link>
         )}
@@ -68,7 +68,7 @@ export async function TabHeader({
         <div className="mt-5 flex items-end justify-between gap-3 lg:mt-0 lg:flex-1">
           <div className="min-w-0">
             {eyebrow && <p className="mb-0.5 text-[13px] text-on-field-2 lg:mb-1">{eyebrow}</p>}
-            <h1 className="font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] lg:text-[44px] lg:leading-none">{title}</h1>
+            <h1 className="font-display text-[34px] leading-[1.05] lg:text-[44px] lg:leading-none">{title}</h1>
           </div>
           {aside && <div className="-my-1 flex-none self-center lg:my-0">{aside}</div>}
         </div>

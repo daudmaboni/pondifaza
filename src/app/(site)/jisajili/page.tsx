@@ -22,7 +22,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full bg-white/10"><BackIcon size={20} /></Link>
+          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full soft-btn"><BackIcon size={20} /></Link>
           <h1 className="font-display text-2xl font-medium">{mode === "reset" ? t.signup.titleReset : t.signup.title}</h1>
         </div>
       </AppHeader>

@@ -56,7 +56,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       <TabHeader
         title={t.results.title}
         aside={
-          <nav className="flex flex-none rounded-full bg-white/10 p-[3px]" aria-label={t.results.tierAria}>
+          <nav className="glass-track flex flex-none rounded-full p-[3px]" aria-label={t.results.tierAria}>
             {(["free", "vip"] as const).map((tt) => (
               <Link
                 key={tt}
@@ -64,7 +64,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 scroll={false}
                 aria-current={tt === tier ? "page" : undefined}
                 className={`press flex min-h-[34px] items-center rounded-full px-3.5 text-[13px] font-semibold ${
-                  tt === tier ? "bg-white text-ink" : "text-on-field-2"
+                  tt === tier ? "glass-lens text-ink" : "text-muted"
                 }`}
               >
                 {tt === "free" ? t.results.free : "VIP"}

@@ -24,7 +24,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/vip" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full bg-white/10"><BackIcon size={20} /></Link>
+          <Link href="/vip" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-full soft-btn"><BackIcon size={20} /></Link>
           <div>
             <p className="text-xs font-semibold text-on-field-2">{t.pay.lastStep}</p>
             <h1 className="font-display text-[22px] font-medium">{t.pay.title}</h1>
@@ -33,18 +33,18 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
       </AppHeader>
 
       <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3.5 px-3 pt-4">
-        <div className="flex items-center justify-between forest rounded-[20px] px-4 py-3.5">
+        <div className="flex items-center justify-between forest rounded-[24px] px-4 py-3.5">
           <span className="flex items-center gap-2">
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-mint">VIP</span>
+            <span className="rounded-full bg-gem-soft px-2.5 py-1 text-[11px] font-semibold text-gem">VIP</span>
             <span className="font-semibold">{t.plans[planId].name} · {t.pay.days(plan.days)}</span>
           </span>
-          <span className="font-display text-2xl font-medium text-white tabular-nums">{tzs(plan.priceTzs)}</span>
+          <span className="font-display text-2xl text-won tabular-nums">{tzs(plan.priceTzs)}</span>
         </div>
         <Link href="/vip" className="-mt-1 text-right text-xs font-semibold text-pitch">{t.pay.changePass}</Link>
 
         <section className="flex flex-col gap-3 card p-5">
           <h2 className="text-[13px] font-semibold text-ink-2">{t.pay.step1}</h2>
-          <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-pitch bg-[#F3F6F4] p-3">
+          <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-pitch bg-chalk p-3">
             <div className="flex-1">
               <p className="text-[11px] text-muted">Lipa Namba · {BUSINESS_NAME}</p>
               <p className="font-display text-3xl font-medium ">{LIPA_NAMBA}</p>

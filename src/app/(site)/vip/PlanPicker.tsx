@@ -35,20 +35,20 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
           return (
             <label
               key={p.id}
-              className={`press flex cursor-pointer items-center gap-3 rounded-[20px] border bg-card p-4 transition-shadow ${
-                on ? "border-accent shadow-[0_0_0_3px_#d5efe1]" : "border-line"
+              className={`press flex cursor-pointer items-center gap-3 rounded-[24px] border-[1.5px] bg-card p-4 transition-shadow ${
+                on ? "border-ink shadow-[0_14px_30px_-16px_rgba(20,30,50,0.35)]" : "border-white shadow-[0_10px_26px_-18px_rgba(20,30,50,0.25)]"
               }`}
             >
               <input type="radio" name="plan" value={p.id} checked={on} onChange={() => choose(p.id)} className="sr-only" />
-              <span aria-hidden className={`size-[22px] flex-none rounded-full border-2 ${on ? "border-[7px] border-accent" : "border-[#b7c0bb]"}`} />
+              <span aria-hidden className={`size-[22px] flex-none rounded-full border-2 ${on ? "border-[7px] border-ink" : "border-[#c3cad3]"}`} />
               <span className="flex-1">
                 <span className="flex items-center gap-2">
                   <span className="font-display text-2xl font-medium">{p.name}</span>
-                  {p.saving && <span className="rounded-full bg-won-soft px-2 py-0.5 text-[10px] font-semibold text-accent">{p.saving}</span>}
+                  {p.saving && <span className="rounded-full bg-tag px-2 py-0.5 text-[10px] font-semibold text-tag-ink">★ {p.saving}</span>}
                 </span>
                 <span className="block text-xs text-muted">{p.note} · {p.perDay}</span>
               </span>
-              <span className="font-display text-[22px] font-medium tabular-nums">TSh {p.priceTzs.toLocaleString("en-US")}</span>
+              <span className={`font-display text-[22px] tabular-nums ${on ? "text-won" : ""}`}>TSh {p.priceTzs.toLocaleString("en-US")}</span>
             </label>
           );
         })}

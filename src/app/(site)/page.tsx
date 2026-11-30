@@ -53,11 +53,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       {/* Day switcher sits just under the bar, so the bar is the same height on every tab. */}
       <div className="mx-auto max-w-md px-3 pt-4 lg:max-w-6xl lg:px-5 lg:pt-6">
-        <nav className="card relative flex !rounded-full p-1 lg:w-[400px]" aria-label={t.home.daysAria}>
-          {/* Green pill that slides to the chosen day. */}
+        <nav className="glass-track relative flex rounded-full p-1 lg:w-[400px]" aria-label={t.home.daysAria}>
+          {/* White outlined pill that slides to the chosen day. */}
           <span
             aria-hidden
-            className="absolute bg-accent shadow-[0_4px_12px_-4px_rgba(13,24,19,0.35)] top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+            className="glass-lens absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(${DAYS.findIndex((x) => x.key === day.key) * 100}%)` }}
           />
           {DAYS.map((x) => {
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 scroll={false}
                 aria-current={on ? "page" : undefined}
                 className={`press relative flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors duration-300 ${
-                  on ? "text-white" : "text-ink-2 hover:text-ink"
+                  on ? "text-ink font-semibold" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 {t.home.days[x.key]}
@@ -128,7 +128,7 @@ function Empty({ dayKey, t }: { dayKey: "jana" | "leo" | "kesho"; t: (typeof dic
         {dayKey !== "leo" && (
           <Link href="/" className="press flex h-11 items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white">{t.home.todaySlip}</Link>
         )}
-        <Link href="/matokeo" className="press flex h-11 items-center gap-1.5 rounded-full border border-line px-5 text-[15px] font-semibold text-ink">{t.home.allResults} <span aria-hidden>→</span></Link>
+        <Link href="/matokeo" className="press flex h-11 items-center gap-1.5 rounded-full soft-btn px-5 text-[15px] font-semibold">{t.home.allResults} <span aria-hidden>→</span></Link>
       </div>
     </section>
   );

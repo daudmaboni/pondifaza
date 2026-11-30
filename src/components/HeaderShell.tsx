@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Forest-green top panel. On phones it slides away while scrolling down and comes back
+ * Light top bar on the page itself (frosted when content scrolls under it). On phones it slides away while scrolling down and comes back
  * on scroll up, so the slip gets the screen (Glide rule 9: give the page back).
  */
 export function HeaderShell({ children, sticky = true }: { children: React.ReactNode; sticky?: boolean }) {
@@ -24,11 +24,11 @@ export function HeaderShell({ children, sticky = true }: { children: React.React
 
   return (
     <header
-      className={`glass-forest sticky top-0 z-20 rounded-b-[30px] text-white transition-transform duration-300 ease-out lg:static lg:rounded-b-[32px] forest-flat-lg ${
+      className={`glass-forest sticky top-0 z-20 text-ink transition-transform duration-300 ease-out lg:static forest-flat-lg ${
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-9">
+      <div className="mx-auto max-w-md px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-2">
         {children}
       </div>
     </header>

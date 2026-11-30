@@ -35,3 +35,20 @@ export const CloseIcon = ({ size, className }: P) => (
 export const ClockIcon = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 );
+
+/** Round soft chip holding a faceted violet gem (the VIP mark). */
+export const GemChip = ({ size = 44, className = "" }: { size?: number; className?: string }) => (
+  <span aria-hidden className={`gem-chip flex flex-none items-center justify-center rounded-full ${className}`} style={{ width: size, height: size }}>
+    <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24">
+      <defs>
+        <linearGradient id="pf-gem" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#d8c4ff" />
+          <stop offset=".5" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#5b21b6" />
+        </linearGradient>
+      </defs>
+      <path d="M7 3h10l5 6-10 12L2 9z" fill="url(#pf-gem)" />
+      <path d="M2 9h20M7 3l5 6 5-6M12 9v12" stroke="#fff" strokeOpacity=".45" strokeWidth="1" fill="none" />
+    </svg>
+  </span>
+);
