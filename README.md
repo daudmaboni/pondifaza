@@ -29,7 +29,7 @@ npm run build
 2. **Secrets**: copy `.env.example` to `.env.local` (and to Netlify → Project configuration → Environment variables, marking keys and secrets as secret) and fill it in. Put your own phone in `ADMIN_PHONES` before you register.
 3. **API-Football**: free key at api-football.com. The free plan (100 requests/day) is enough to start, because the engine only asks about matches you picked.
 4. **Beem Africa SMS**: create an account, register a sender name, add the keys. Confirm the send endpoint in `src/lib/sms.ts` against your Beem docs.
-5. **Lipa Namba**: set `NEXT_PUBLIC_LIPA_NAMBA` once the merchant till for Pondi Technologies is active.
+5. **Payment numbers**: add the numbers customers pay to (M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or a Lipa Namba) in **Admin → Malipo → Namba za kupokea malipo**. `NEXT_PUBLIC_LIPA_NAMBA` is only a fallback until the first number is added.
 6. **Deploy** on Netlify (`pondifazabet`). It auto-deploys from `main`.
 7. **Results job**: `netlify/functions/settle.mts` is a Netlify scheduled function that calls `/api/cron/settle` every 15 minutes with `CRON_SECRET`. Nothing to set up beyond that key. The admin dashboard also has an **Angalia matokeo sasa** button.
 
@@ -48,7 +48,7 @@ npm run build
 | Styling | Tailwind CSS 4, self-hosted fonts | Fast on cheap Android phones; no font requests to Google on slow data |
 | Database | Supabase Postgres | Hosted Postgres with a free tier; rules like "picks lock at kickoff" are enforced by the database itself |
 | Login | SMS code once, then 4-digit PIN, 90-day session | Simple for non-technical users; the code proves the number, the PIN only unlocks a known phone and locks after 5 wrong tries |
-| Payments | Lipa Namba + transaction ID, admin confirms | Works today without a payment API; each transaction ID can only be used once. WhatsApp is not the sales channel because WhatsApp's business policy restricts gambling-related messaging |
+| Payments | Customer picks a network, sends to our number, types the number they paid from + transaction ID; admin confirms | Works today without a payment API; each transaction ID can only be used once. WhatsApp is not the sales channel because WhatsApp's business policy restricts gambling-related messaging |
 | Live scores | API-Football | All leagues on every plan, including the NBC Premier League |
 | SMS | Beem Africa | Tanzanian provider, local sender IDs, TZS billing |
 | Install | PWA (manifest + icon) | Installable from the browser, no Play Store review for betting content |

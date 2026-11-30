@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AppHeader } from "@/components/AppHeader";
 import { BackIcon } from "@/components/icons";
-import { CopyButton } from "@/components/CopyButton";
 import { requireUser } from "@/lib/auth";
-import { BUSINESS_NAME, LIPA_NAMBA, PLANS, isPlanId } from "@/lib/config";
+import { PLANS, SUPPORT_WHATSAPP, isPlanId } from "@/lib/config";
+import { activePayMethods } from "@/lib/payMethods";
 import { tzs } from "@/lib/format";
 import { PayForm } from "./PayForm";
 import { getT } from "@/lib/lang";
@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Pay({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const sp = await searchParams;
   const planId = isPlanId(sp.plan) ? sp.plan : "mwezi";
-  await requireUser(`/lipa?plan=${planId}`);
+  const user = await requireUser(`/lipa?plan=${planId}`);
+  const methods = await activePayMethods();
   const plan = PLANS[planId];
   const t = await getT();
 
@@ -42,25 +43,16 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
         </div>
         <Link href="/vip" className="-mt-1 text-right text-xs font-semibold text-pitch">{t.pay.changePass}</Link>
 
-        <section className="flex flex-col gap-3 card p-5">
-          <h2 className="text-[13px] font-semibold text-ink-2">{t.pay.step1}</h2>
-          <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-pitch bg-chalk p-3">
-            <div className="flex-1">
-              <p className="text-[11px] text-muted">Lipa Namba · {BUSINESS_NAME}</p>
-              <p className="font-display text-3xl font-medium ">{LIPA_NAMBA}</p>
-            </div>
-            <CopyButton text={LIPA_NAMBA.replace(/\D/g, "") || LIPA_NAMBA} label={t.slip.copyShort} />
-          </div>
-          <div className="flex justify-between text-sm"><span className="text-muted">{t.pay.amount}</span><strong>{tzs(plan.priceTzs)}</strong></div>
-          <ol className="list-decimal space-y-1 pl-5 text-[13px] text-ink-2">
-            <li>{t.pay.stepOpen}</li>
-            <li>{t.pay.stepChooseA} <strong>Lipa kwa simu</strong>{t.pay.stepChooseB}</li>
-            <li>{t.pay.stepCheckA} <strong>{BUSINESS_NAME}</strong>{t.pay.stepCheckB}</li>
-          </ol>
-        </section>
-
-        <PayForm plan={planId} />
-        <p className="text-center text-xs text-muted">{t.pay.comingSoon}</p>
+        {methods.length ? (
+          <PayForm plan={planId} amount={tzs(plan.priceTzs)} methods={methods} defaultPayer={user.phone.replace(/^\+255/, "0")} />
+        ) : (
+          <section className="flex flex-col items-center gap-3 card p-6 text-center">
+            <p className="text-sm text-ink-2">{t.pay.notReady}</p>
+            {SUPPORT_WHATSAPP && (
+              <a href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}`} className="text-[13px] font-semibold text-pitch">{t.payStatus.help}</a>
+            )}
+          </section>
+        )}
       </main>
     </>
   );

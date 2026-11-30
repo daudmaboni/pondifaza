@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { runSettlement } from "@/lib/engine";
 import { PLANS } from "@/lib/config";
+import { PAY_NETWORKS } from "@/lib/types";
 import { assertHalfLine } from "@/lib/settle";
 import { tzDate } from "@/lib/format";
 import { sendSms } from "@/lib/sms";
@@ -89,6 +90,38 @@ export async function rejectPayment(paymentId: string, note: string): Promise<Pu
   const store = getStore();
   await store.rejectPayment(paymentId, admin.id, note.slice(0, 200) || "Hatukuona muamala huu kwenye malipo yetu.");
   await store.audit({ actorId: admin.id, action: "payment.rejected", entity: "payment", entityId: paymentId, reason: note });
+  return { ok: true };
+}
+
+const payMethodInput = z.object({
+  id: z.string().uuid().optional(),
+  network: z.enum(PAY_NETWORKS),
+  number: z.string().trim().min(3).max(20),
+  accountName: z.string().trim().min(2).max(60),
+  enabled: z.boolean(),
+});
+
+/** Add or edit a number customers pay to. */
+export async function savePayMethod(input: unknown): Promise<PublishResult> {
+  const admin = await requireAdmin();
+  const parsed = payMethodInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: adminDict[await getLang()].payments.invalid };
+  const store = getStore();
+  const m = await store.savePayMethod({ ...parsed.data, accountName: parsed.data.accountName.toUpperCase() });
+  await store.audit({ actorId: admin.id, action: parsed.data.id ? "pay_method.updated" : "pay_method.added", entity: "pay_method", entityId: m.id, after: m });
+  revalidatePath("/admin/malipo");
+  revalidatePath("/lipa");
+  return { ok: true };
+}
+
+export async function deletePayMethod(id: string): Promise<PublishResult> {
+  const admin = await requireAdmin();
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, error: "Bad id" };
+  const store = getStore();
+  await store.deletePayMethod(id);
+  await store.audit({ actorId: admin.id, action: "pay_method.deleted", entity: "pay_method", entityId: id });
+  revalidatePath("/admin/malipo");
+  revalidatePath("/lipa");
   return { ok: true };
 }
 

@@ -1,7 +1,8 @@
 import { getStore } from "@/lib/store";
-import { PLANS } from "@/lib/config";
+import { NETWORK_LABELS, PLANS } from "@/lib/config";
 import { timeHM, tzDate, tzs, dayLabel } from "@/lib/format";
 import { PaymentRow } from "./PaymentRow";
+import { PayMethods } from "./PayMethods";
 import { AdminTitle } from "../ui";
 import { getLang } from "@/lib/lang";
 import { adminDict } from "@/lib/i18n-admin";
@@ -12,7 +13,7 @@ export default async function Payments() {
   const store = getStore();
   const lang = await getLang();
   const a = adminDict[lang].payments;
-  const [pending, recent] = await Promise.all([store.listPayments("pending"), store.listPayments()]);
+  const [pending, recent, methods] = await Promise.all([store.listPayments("pending"), store.listPayments(), store.listPayMethods()]);
   const done = recent.filter((p) => p.status !== "pending").slice(0, 20);
 
   return (
@@ -25,10 +26,13 @@ export default async function Payments() {
         {pending.map((p) => (
           <PaymentRow key={p.id} row={{
             id: p.id, userName: p.userName, userPhone: p.userPhone, plan: p.plan, planName: PLANS[p.plan].name,
-            amount: tzs(p.amountTzs), reference: p.reference, created: `${dayLabel(tzDate(0, new Date(p.createdAt)), lang)} ${timeHM(p.createdAt)}`,
+            amount: tzs(p.amountTzs), reference: p.reference,
+            network: p.network ? NETWORK_LABELS[p.network] : null, payerPhone: p.payerPhone, created: `${dayLabel(tzDate(0, new Date(p.createdAt)), lang)} ${timeHM(p.createdAt)}`,
           }} />
         ))}
       </ul>
+
+      <div className="mt-2"><PayMethods methods={methods} /></div>
 
       {done.length > 0 && (
         <>

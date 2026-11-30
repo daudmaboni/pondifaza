@@ -1,5 +1,5 @@
 import type {
-  AuditEntry, Otp, Payment, PaymentStatus, Pick, PickState, Selection, Slip, Subscription, Tier, User,
+  AuditEntry, Otp, PayMethod, Payment, PaymentStatus, Pick, PickState, Selection, Slip, Subscription, Tier, User,
 } from "../types";
 
 export type NewPick = {
@@ -57,13 +57,18 @@ export interface Store {
 
   // Subscriptions & payments
   vipEndsAt(userId: string): Promise<string | null>;
-  createPayment(input: Pick_<Payment, "userId" | "plan" | "amountTzs" | "reference">): Promise<Payment>;
+  createPayment(input: Pick_<Payment, "userId" | "plan" | "amountTzs" | "reference" | "network" | "payerPhone">): Promise<Payment>;
   getPaymentByReference(reference: string): Promise<Payment | null>;
   listPayments(status?: PaymentStatus): Promise<(Payment & { userName: string; userPhone: string })[]>;
   latestPayment(userId: string): Promise<Payment | null>;
   confirmPayment(paymentId: string, adminId: string, days: number): Promise<Subscription>;
   rejectPayment(paymentId: string, adminId: string, note: string): Promise<void>;
   grantVip(userId: string, adminId: string, days: number): Promise<Subscription>;
+
+  // Numbers customers pay to (manual payments)
+  listPayMethods(onlyEnabled?: boolean): Promise<PayMethod[]>;
+  savePayMethod(input: Omit<PayMethod, "id" | "sort"> & { id?: string }): Promise<PayMethod>;
+  deletePayMethod(id: string): Promise<void>;
 
   audit(entry: AuditEntry): Promise<void>;
   stats(today: string): Promise<DashboardStats>;

@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Otp, Payment, Pick, Slip, Subscription, User } from "../types";
+import type { Otp, PayMethod, Payment, Pick, Slip, Subscription, User } from "../types";
 import { tzDate } from "../format";
 import type { FlaggedPick, Store } from "./types";
 
@@ -44,7 +44,10 @@ const toUser = (r: any): User => ({
 });
 const toPayment = (r: any): Payment => ({
   id: r.id, userId: r.user_id, plan: r.plan, amountTzs: r.amount_tzs, reference: r.reference,
-  status: r.status, note: r.note, createdAt: r.created_at, decidedAt: r.decided_at, decidedBy: r.decided_by,
+  network: r.network ?? null, payerPhone: r.payer_phone ?? null, status: r.status, note: r.note, createdAt: r.created_at, decidedAt: r.decided_at, decidedBy: r.decided_by,
+});
+const toMethod = (r: any): PayMethod => ({
+  id: r.id, network: r.network, number: r.number, accountName: r.account_name, enabled: r.enabled, sort: r.sort,
 });
 const toSub = (r: any): Subscription => ({
   id: r.id, userId: r.user_id, startsAt: r.starts_at, endsAt: r.ends_at, paymentId: r.payment_id,
@@ -151,6 +154,7 @@ export const supabaseStore: Store = {
   async createPayment(input) {
     const res = await sb().from("payments").insert({
       user_id: input.userId, plan: input.plan, amount_tzs: input.amountTzs, reference: input.reference,
+      network: input.network, payer_phone: input.payerPhone,
     }).select().single();
     if (res.error?.code === "23505") throw new Error("DUPLICATE_REFERENCE");
     return toPayment(must(res));
@@ -183,6 +187,21 @@ export const supabaseStore: Store = {
     }).select().single()));
   },
 
+  async listPayMethods(onlyEnabled) {
+    let q = sb().from("pay_methods").select("*").order("sort").order("created_at");
+    if (onlyEnabled) q = q.eq("enabled", true);
+    return (must(await q) as any[]).map(toMethod);
+  },
+  async savePayMethod(input) {
+    const row = { network: input.network, number: input.number, account_name: input.accountName, enabled: input.enabled };
+    const res = input.id
+      ? await sb().from("pay_methods").update(row).eq("id", input.id).select().single()
+      : await sb().from("pay_methods").insert(row).select().single();
+    return toMethod(must(res));
+  },
+  async deletePayMethod(id) {
+    must(await sb().from("pay_methods").delete().eq("id", id));
+  },
   async audit(e) {
     must(await sb().from("audit_log").insert({
       actor_id: e.actorId, action: e.action, entity: e.entity, entity_id: e.entityId,

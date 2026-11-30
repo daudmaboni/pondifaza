@@ -5,7 +5,7 @@ import { confirmPayment, rejectPayment } from "@/app/actions/admin";
 import { useLang } from "@/components/LangProvider";
 import { adminDict } from "@/lib/i18n-admin";
 
-type Row = { id: string; userName: string; userPhone: string; plan: string; planName: string; amount: string; reference: string; created: string };
+type Row = { id: string; userName: string; userPhone: string; plan: string; planName: string; amount: string; reference: string; created: string; network: string | null; payerPhone: string | null };
 
 /**
  * Confirm is the one main action. Reject is styled as danger and waits 6 s
@@ -29,7 +29,7 @@ export function PaymentRow({ row }: { row: Row }) {
     setState("rejecting");
     timer.current = setTimeout(() => {
       start(async () => {
-        await rejectPayment(row.id, "Hatukuona muamala huu kwenye malipo ya Lipa Namba.");
+        await rejectPayment(row.id, "Hatukuona muamala huu kwenye malipo yetu.");
         setState("rejected");
       });
     }, 6000);
@@ -48,6 +48,9 @@ export function PaymentRow({ row }: { row: Row }) {
         <div>
           <p className="text-lg font-semibold">{row.userName} <span className="text-sm font-normal text-muted">{row.userPhone}</span></p>
           <p className="text-sm text-ink-2">{row.planName} · <strong className="text-won">{row.amount}</strong> · {row.created}</p>
+          {(row.network || row.payerPhone) && (
+            <p className="text-sm text-ink-2">{a.paidFrom}: <strong>{[row.network, row.payerPhone].filter(Boolean).join(" · ")}</strong></p>
+          )}
         </div>
         <p className="rounded-xl bg-ground px-3 py-1.5 font-mono text-base font-semibold tracking-wide">{row.reference}</p>
       </div>

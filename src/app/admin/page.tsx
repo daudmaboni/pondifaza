@@ -4,7 +4,8 @@ import { addDays, dayLabel, tzDate, tzs } from "@/lib/format";
 import { record, winRate } from "@/lib/views";
 import { usingSampleFootballData } from "@/lib/football";
 import { smsConfigured } from "@/lib/sms";
-import { DEMO_MODE, LIPA_NAMBA } from "@/lib/config";
+import { DEMO_MODE } from "@/lib/config";
+import { activePayMethods } from "@/lib/payMethods";
 import { SettleButton } from "./SettleButton";
 import { AdminTitle, tagCls } from "./ui";
 import { getLang } from "@/lib/lang";
@@ -17,12 +18,13 @@ export default async function AdminHome() {
   const today = tzDate();
   const lang = await getLang();
   const a = adminDict[lang].home;
-  const [s, free, vip, todayFree, todayVip] = await Promise.all([
+  const [s, free, vip, todayFree, todayVip, methods] = await Promise.all([
     store.stats(today),
     store.listSlips({ tier: "free", from: addDays(today, -30), to: addDays(today, -1) }),
     store.listSlips({ tier: "vip", from: addDays(today, -30), to: addDays(today, -1) }),
     store.getSlips(today, "free"),
     store.getSlips(today, "vip"),
+    activePayMethods(),
   ]);
 
   const cards: { label: string; value: string; tone?: string }[] = [
@@ -36,7 +38,7 @@ export default async function AdminHome() {
     { ok: !DEMO_MODE, text: "Supabase (database)" },
     { ok: !usingSampleFootballData, text: "API-Football key (live scores)" },
     { ok: smsConfigured, text: a.setupSms },
-    { ok: !LIPA_NAMBA.startsWith("["), text: "Lipa Namba" },
+    { ok: methods.length > 0, text: a.setupPay },
   ];
 
   return (

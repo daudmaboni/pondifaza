@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { DEMO_ADMIN_PASSWORD } from "../config";
-import type { Otp, Payment, Pick, Selection, Slip, Subscription, Tier, User } from "../types";
+import type { Otp, PayMethod, Payment, Pick, Selection, Slip, Subscription, Tier, User } from "../types";
 import { addDays, tzDate } from "../format";
 import { settleSelection, slipStatus } from "../settle";
 import type { DashboardStats, FlaggedPick, NewPick, Store } from "./types";
@@ -18,6 +18,7 @@ type DB = {
   slips: Slip[];
   subs: Subscription[];
   payments: Payment[];
+  methods: PayMethod[];
 };
 
 const g = globalThis as unknown as { __pfdb?: DB };
@@ -116,7 +117,8 @@ function seed(): DB {
     id: randomUUID(), name: "Admin", phone: "+255700000000", isAdmin: true,
     pinHash: null, passwordHash: bcrypt.hashSync(DEMO_ADMIN_PASSWORD, 10), failedPins: 0, lockedUntil: null, createdAt: new Date().toISOString(),
   };
-  return { users: [admin], otps: new Map(), slips, subs: [], payments: [] };
+  return { users: [admin], otps: new Map(), slips, subs: [], payments: [],
+    methods: [{ id: randomUUID(), network: "mpesa", number: "0754 000 000", accountName: "PONDI TECHNOLOGIES", enabled: true, sort: 0 }] };
 }
 
 function db(): DB {
@@ -231,6 +233,19 @@ export const mockStore: Store = {
     p.status = "rejected"; p.note = note; p.decidedAt = new Date().toISOString(); p.decidedBy = adminId;
   },
   async grantVip(userId, _adminId, days) { return addSub(userId, days, null); },
+
+  async listPayMethods(onlyEnabled) {
+    return db().methods.filter((m) => !onlyEnabled || m.enabled).map(clone);
+  },
+  async savePayMethod(input) {
+    const list = db().methods;
+    const existing = input.id ? list.find((m) => m.id === input.id) : undefined;
+    if (existing) { Object.assign(existing, { network: input.network, number: input.number, accountName: input.accountName, enabled: input.enabled }); return clone(existing); }
+    const m: PayMethod = { id: randomUUID(), network: input.network, number: input.number, accountName: input.accountName, enabled: input.enabled, sort: list.length };
+    list.push(m);
+    return clone(m);
+  },
+  async deletePayMethod(id) { db().methods = db().methods.filter((m) => m.id !== id); },
 
   async audit(entry) {
     if (process.env.NODE_ENV !== "test") console.info("[audit]", entry.action, entry.entity, entry.entityId);

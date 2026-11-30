@@ -64,12 +64,28 @@ export type Subscription = {
 
 export type PaymentStatus = "pending" | "paid" | "rejected";
 
+export const PAY_NETWORKS = ["mpesa", "mixx", "airtel", "halopesa", "lipa"] as const;
+export type PayNetwork = (typeof PAY_NETWORKS)[number];
+export const isPayNetwork = (v: unknown): v is PayNetwork => PAY_NETWORKS.includes(v as PayNetwork);
+
+/** A number customers send money to (managed in Admin → Malipo). */
+export type PayMethod = {
+  id: string;
+  network: PayNetwork;
+  number: string;
+  accountName: string;
+  enabled: boolean;
+  sort: number;
+};
+
 export type Payment = {
   id: string;
   userId: string;
   plan: "wiki" | "mwezi";
   amountTzs: number;
   reference: string; // mobile-money transaction ID typed by the customer
+  network: PayNetwork | null; // network the customer says they paid with
+  payerPhone: string | null; // number they paid from
   status: PaymentStatus;
   note: string | null;
   createdAt: string;

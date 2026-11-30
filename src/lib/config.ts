@@ -23,6 +23,15 @@ export function isPlanId(v: unknown): v is PlanId {
   return v === "wiki" || v === "mwezi";
 }
 
+/** Brand names for the mobile money networks (same in both languages). */
+export const NETWORK_LABELS = {
+  mpesa: "M-Pesa",
+  mixx: "Mixx by Yas",
+  airtel: "Airtel Money",
+  halopesa: "HaloPesa",
+  lipa: "Lipa Namba",
+} as const;
+
 /** Lipa Namba shown on the payment screen. Set in .env once the merchant till exists. */
 export const LIPA_NAMBA = process.env.NEXT_PUBLIC_LIPA_NAMBA || "[LIPA NAMBA]";
 export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "PONDI TECHNOLOGIES";
