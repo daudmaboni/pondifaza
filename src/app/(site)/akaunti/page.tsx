@@ -35,7 +35,8 @@ export default async function Account() {
     return (
       <>
         <TabHeader title={t.account.title} />
-        <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
+        {/* Guests: sit the sign-up block in the middle of the screen instead of hugging the title. */}
+        <main className="mx-auto flex min-h-[calc(100dvh-15rem)] w-full max-w-3xl lg:max-w-xl flex-col justify-center gap-3 px-3 py-6 text-center">
           <p className="text-sm text-ink-2">{t.account.guest}</p>
           <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-on-accent">{t.common.signupFree}</Link>
           <Link href="/ingia" className="press flex h-[54px] items-center justify-center card font-semibold">{t.account.haveAccount}</Link>
