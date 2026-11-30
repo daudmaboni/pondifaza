@@ -21,7 +21,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t.nav.aria}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[max(env(safe-area-inset-bottom),10px)]"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-field-deep pb-[max(env(safe-area-inset-bottom),10px)]"
     >
       <div className="mx-auto flex max-w-md px-2 pt-1">
         {ITEMS.map(({ href, label, Icon, match }) => {
@@ -32,7 +32,7 @@ export function BottomNav() {
               href={href}
               aria-current={on ? "page" : undefined}
               className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
-                on ? "text-pitch" : "text-muted"
+                on ? "text-accent" : "text-on-field-2"
               }`}
             >
               <Icon size={22} />

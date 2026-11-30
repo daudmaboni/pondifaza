@@ -1,5 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/barlow-condensed/800.css";
 
@@ -30,8 +33,18 @@
   --color-gold: #e0a800;
   --color-danger: #c92a2a;
 
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
+  /* Matchday look: the customer pages sit on the pitch, slips are paper tickets. */
+  --color-field: #0a3a22;
+  --color-field-2: #0c4228;
+  --color-field-deep: #062716;
+  --color-on-field: #e4efe8;
+  --color-on-field-2: #9fc2ad;
+  --color-chalk: #f1f4f1;
+  --color-gold-foil: #e8bd4f;
+  --color-vip-ink: #04190d;
+
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
 
   /* Glide motion tokens: press ~0.16s, reveal ~0.7s, ease-out. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -45,6 +58,72 @@ body {
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/*
+ * Customer pages: mown-pitch stripes behind everything.
+ */
+.field {
+  background-color: var(--color-field);
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--color-field) 0 72px,
+    var(--color-field-2) 72px 144px
+  );
+  /* On the pitch, "ink" means light text; paper surfaces switch it back below. */
+  --color-ink: #f2f7f3;
+  --color-ink-2: #cfe1d6;
+  --color-muted: #9fc2ad;
+  --color-pitch: #ffffff;
+  color: var(--color-ink);
+}
+.field .bg-card,
+.field .bg-white,
+.field .bg-accent,
+.field .bg-chalk,
+.field .bg-won-soft,
+.field .bg-lost-soft,
+.field input,
+.field select,
+.field textarea {
+  --color-ink: #0f1a14;
+  --color-ink-2: #3d4a43;
+  --color-muted: #5e6b64;
+  --color-pitch: #0b4d2c;
+  color: var(--color-ink);
+}
+
+/*
+ * Tickets: two halves with round bites at the tear line, like a betting coupon.
+ * The bites are cut with masks so the pitch shows through them.
+ */
+.ticket-top {
+  border-radius: 18px 18px 0 0;
+  -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.ticket-stub {
+  position: relative;
+  border-radius: 0 0 18px 18px;
+  -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  border-top: 2px dashed var(--tear, #d3dbd6);
+}
+/* A ticket that hasn't been printed yet: dashed outline on the pitch. */
+.ticket-ghost {
+  border: 2px dashed rgba(228, 239, 232, 0.35);
+  border-radius: 18px;
 }
 
 /* A button looks like one and moves when pressed (Glide rule 4). */
@@ -107,4 +186,10 @@ body {
   .-translate-y-full { transform: translateY(-100%); }
   .translate-y-full { transform: translateY(100%); }
   .translate-y-0 { transform: translateY(0); }
+}
+
+.field .skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.06) 100%);
+  background-size: 200% 100%;
+  border-radius: 18px;
 }

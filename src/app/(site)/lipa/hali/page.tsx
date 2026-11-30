@@ -53,7 +53,7 @@ export default async function PaymentStatus() {
             <div className="flex w-full justify-between rounded-[14px] bg-card px-3.5 py-3 text-sm">
               <span className="text-muted">{t.payStatus.activeUntil}</span><strong>{longDate(vipEnd, lang)}</strong>
             </div>
-            <Link href="/" className="press flex h-[54px] w-full items-center justify-center rounded-2xl bg-pitch font-extrabold text-white">
+            <Link href="/" className="press flex h-[54px] w-full items-center justify-center rounded-2xl bg-white font-extrabold text-ink">
               {t.payStatus.seeToday}
             </Link>
           </>

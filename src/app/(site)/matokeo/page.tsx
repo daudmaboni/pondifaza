@@ -58,7 +58,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <div className="flex items-center justify-between gap-2 pb-3.5">
           <h1 className="mr-auto font-display text-[26px] font-extrabold">{t.results.title}</h1>
           <LangSwitch />
-          <nav className="flex flex-none rounded-xl bg-pitch-2 p-[3px]" aria-label={t.results.tierAria}>
+          <nav className="flex flex-none rounded-xl bg-white/10 p-[3px]" aria-label={t.results.tierAria}>
             {(["free", "vip"] as const).map((tt) => (
               <Link
                 key={tt}
@@ -66,7 +66,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 scroll={false}
                 aria-current={tt === tier ? "page" : undefined}
                 className={`press flex min-h-[34px] items-center rounded-[9px] px-3 text-[13px] font-extrabold ${
-                  tt === tier ? "bg-accent text-vip" : "text-pitch-ink"
+                  tt === tier ? "bg-accent text-vip" : "text-on-field-2"
                 }`}
               >
                 {tt === "free" ? t.results.free : "VIP"}
@@ -77,7 +77,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       </AppHeader>
 
       <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
-        <section className="grid grid-cols-4 gap-1.5">
+        {r.total > 0 && <section className="grid grid-cols-4 gap-1.5">
           {[
             { label: t.results.stats.slips, v: r.total, cls: "" },
             { label: t.results.stats.won, v: r.won, cls: "text-won" },
@@ -89,7 +89,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <p className="text-[11px] font-semibold text-muted">{s.label}</p>
             </div>
           ))}
-        </section>
+        </section>}
 
         <section className="rounded-2xl bg-card p-4">
           <div className="mb-2.5 flex items-center justify-between">
@@ -97,7 +97,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <ChevronIcon size={18} className="rotate-90" />
             </Link>
             <div className="text-center">
-              <h2 className="font-display text-xl font-extrabold">{monthName(m - 1, lang).toUpperCase()} {y}</h2>
+              <h2 className="font-display text-xl font-extrabold">{monthName(m - 1, lang)} {y}</h2>
               <p className="text-xs text-muted">{t.results.winRate} <strong className="text-ink">{winRate(r)}%</strong> {t.results.voidNote}</p>
             </div>
             {next <= today.slice(0, 7) ? (
@@ -123,11 +123,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </div>
         </section>
 
-        <h2 className="mt-1 px-0.5 font-display text-xl font-extrabold">{t.results.past}</h2>
+        <h2 className="mt-1 px-0.5 font-display text-[22px] font-extrabold text-white">{t.results.past}</h2>
         {slips.length === 0 && (
-          <div className="rounded-2xl bg-card p-5 text-center text-sm text-ink-2">
-            {t.results.empty(tier === "vip", monthName(m - 1, lang), y)}{" "}
-            <Link href={q(tier, prev)} className="tap font-bold text-pitch underline">{t.results.seePrev}</Link>
+          <div className="ticket-ghost flex flex-col gap-2 px-5 py-5 text-[15px] leading-snug text-on-field-2">
+            <p>{t.results.empty(tier === "vip", monthName(m - 1, lang), y)} {t.record.emptyBody}</p>
+            <Link href={q(tier, prev)} className="tap self-start font-bold text-accent underline underline-offset-4">{t.results.seePrev}</Link>
           </div>
         )}
         {slips.map((s) => (
@@ -167,7 +167,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         ))}
         <p className="px-2 text-center text-xs leading-relaxed text-muted">
           {t.results.footer}{" "}
-          <Link href="/jinsi" className="tap font-bold text-pitch underline">{t.results.howLink}</Link>
+          <Link href="/jinsi" className="tap font-bold text-on-field underline underline-offset-2">{t.results.howLink}</Link>
         </p>
       </main>
     </>

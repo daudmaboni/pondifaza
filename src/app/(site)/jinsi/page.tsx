@@ -15,7 +15,7 @@ export default async function HowItWorks() {
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/matokeo" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
+          <Link href="/matokeo" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-white/10"><BackIcon size={20} /></Link>
           <h1 className="font-display text-[clamp(19px,6vw,24px)] leading-tight font-extrabold">{t.how.title}</h1>
         </div>
       </AppHeader>

@@ -20,7 +20,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
+          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-white/10"><BackIcon size={20} /></Link>
           <h1 className="font-display text-2xl font-extrabold">{t.login.title}</h1>
         </div>
       </AppHeader>

@@ -24,16 +24,16 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/vip" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
+          <Link href="/vip" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-white/10"><BackIcon size={20} /></Link>
           <div>
-            <p className="text-xs font-semibold text-pitch-ink">{t.pay.lastStep}</p>
+            <p className="text-xs font-semibold text-on-field-2">{t.pay.lastStep}</p>
             <h1 className="font-display text-[22px] font-extrabold">{t.pay.title}</h1>
           </div>
         </div>
       </AppHeader>
 
       <main className="mx-auto flex max-w-md flex-col gap-3.5 px-3.5 pt-4">
-        <div className="flex items-center justify-between rounded-[14px] bg-vip px-3.5 py-3 text-white">
+        <div className="flex items-center justify-between rounded-[14px] border border-gold-foil/40 bg-vip-ink px-3.5 py-3 text-white">
           <span className="flex items-center gap-2">
             <span className="rounded-md bg-gradient-to-b from-[#FFE27A] to-gold px-2 py-1 text-[11px] font-extrabold text-vip">VIP</span>
             <span className="font-bold">{t.plans[planId].name} · {t.pay.days(plan.days)}</span>

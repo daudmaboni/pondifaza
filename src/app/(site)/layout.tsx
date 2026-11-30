@@ -5,9 +5,9 @@ import { getT } from "@/lib/lang";
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const t = await getT();
   return (
-    <div className="min-h-dvh pb-24">
+    <div className="field min-h-dvh pb-24">
       {DEMO_MODE && (
-        <p className="bg-ink px-4 py-1.5 text-center text-[11px] font-semibold text-white">
+        <p className="bg-field-deep px-4 py-1.5 text-center text-[11px] font-semibold text-white">
           {t.common.demoBanner}
         </p>
       )}

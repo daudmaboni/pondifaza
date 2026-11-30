@@ -49,7 +49,7 @@ export default async function Account() {
           <p className="text-sm text-muted">{maskPhone(user.phone)}</p>
         </section>
 
-        <section className={`rounded-2xl p-4 ${vipEnd ? "bg-vip text-white" : "bg-card"}`}>
+        <section className={`rounded-2xl p-4 ${vipEnd ? "border border-gold-foil/40 bg-vip-ink text-white" : "bg-card"}`}>
           <p className={`text-xs font-bold ${vipEnd ? "text-accent" : "text-muted"}`}>VIP</p>
           {vipEnd ? (
             <>

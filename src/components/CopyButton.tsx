@@ -30,7 +30,7 @@ export function CopyButton({
       type="button"
       onClick={copy}
       aria-live="polite"
-      className={`press h-[46px] rounded-xl px-4 text-sm font-extrabold ${look} ${className}`}
+      className={`press h-12 rounded-xl px-4 text-sm font-extrabold ${look} ${className}`}
     >
       {state === "ok" ? t.slip.copied : state === "fail" ? t.slip.copyFailed : (label ?? t.slip.copy)}
     </button>

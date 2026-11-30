@@ -26,7 +26,7 @@ export function AppHeader({ children, sticky = true, langSwitch = true }: { chil
 
   return (
     <header
-      className={`sticky top-0 z-20 bg-pitch text-white transition-transform duration-300 ease-out ${
+      className={`sticky top-0 z-20 bg-field-deep text-white transition-transform duration-300 ease-out ${
         hidden ? "-translate-y-full" : ""
       }`}
     >

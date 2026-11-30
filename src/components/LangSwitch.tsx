@@ -24,8 +24,8 @@ export function LangSwitch({ tone = "dark" }: { tone?: "dark" | "light" }) {
     });
   }
 
-  const wrap = tone === "dark" ? "bg-pitch-2" : "bg-ground";
-  const off = tone === "dark" ? "text-pitch-ink" : "text-muted";
+  const wrap = tone === "dark" ? "bg-white/10" : "bg-ground";
+  const off = tone === "dark" ? "text-on-field-2" : "text-muted";
   return (
     <div role="group" aria-label={t.common.langSwitch} aria-busy={pending} className={`flex flex-none rounded-[10px] p-[3px] ${wrap} ${pending ? "opacity-70" : ""}`}>
       {LANGS.map((l) => (

@@ -35,7 +35,7 @@ export default async function VipPage() {
     <>
       <AppHeader sticky={false}>
         <div className="flex items-center gap-3 pb-4">
-          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-pitch-2"><BackIcon size={20} /></Link>
+          <Link href="/" aria-label={t.common.back} className="press flex size-11 items-center justify-center rounded-xl bg-white/10"><BackIcon size={20} /></Link>
           <h1 className="font-display text-2xl font-extrabold">{t.vip.title}</h1>
         </div>
       </AppHeader>
@@ -47,26 +47,35 @@ export default async function VipPage() {
           </p>
         )}
 
-        <section className="rounded-[18px] border border-[#3A2F0B] bg-vip p-[18px] text-white">
-          <p className="text-[11px] font-extrabold tracking-widest text-accent">{t.vip.recordTitle}</p>
-          <div className="mt-2 flex items-baseline gap-2.5">
-            <p className="font-display text-[52px] leading-none font-extrabold">
-              {r.won}<span className="text-[32px] text-[#8C8C8C]">/{r.total}</span>
+        <section className="rounded-[18px] border border-gold-foil/40 bg-vip-ink p-[18px] text-white">
+          <p className="text-sm font-semibold text-gold-foil">{t.vip.recordTitle}</p>
+          {r.total === 0 ? (
+            <p className="mt-2 text-[15px] leading-snug text-on-field">
+              <strong className="font-display text-[26px] leading-tight font-extrabold text-white">{t.record.emptyTitle}</strong><br />
+              {t.record.emptyBody}
             </p>
-            <p className="text-[13px] leading-snug text-[#D8D2BE]">
-              {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-accent">{avgOdds.toFixed(2)}</strong>
-            </p>
-          </div>
-          <div className="mt-3.5 flex h-[30px] items-end gap-[3px]" aria-hidden>
-            {r.days.map((d, i) => (
-              <span
-                key={d.date}
-                className={`flex-1 rounded-sm ${d.status === "won" ? "bg-accent" : d.status === "lost" ? "bg-lost" : "bg-[#5A5A5A]"}`}
-                style={{ height: d.status === "won" ? 16 + ((i * 7) % 14) : d.status === "lost" ? 10 : 6 }}
-              />
-            ))}
-          </div>
-          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-[13px] font-bold text-accent">
+          ) : (
+            <>
+              <div className="mt-2 flex items-baseline gap-2.5">
+                <p className="font-display text-[52px] leading-none font-extrabold">
+                  {r.won}<span className="text-[32px] text-on-field-2">/{r.total}</span>
+                </p>
+                <p className="text-sm leading-snug text-on-field">
+                  {t.vip.slipsWon(winRate(r))}<br />{t.vip.avgOdds} <strong className="text-gold-foil">{avgOdds.toFixed(2)}</strong>
+                </p>
+              </div>
+              <div className="mt-3.5 flex h-[30px] items-end gap-[3px]" aria-hidden>
+                {r.days.map((d, i) => (
+                  <span
+                    key={d.date}
+                    className={`flex-1 rounded-sm ${d.status === "won" ? "bg-gold-foil" : d.status === "lost" ? "bg-lost" : "bg-white/25"}`}
+                    style={{ height: d.status === "won" ? 16 + ((i * 7) % 14) : d.status === "lost" ? 10 : 6 }}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+          <Link href="/matokeo?t=vip" className="-mb-3 inline-block py-3 text-sm font-bold text-accent underline underline-offset-4">
             {t.vip.seeAll}
           </Link>
         </section>

@@ -39,64 +39,74 @@ export function slipText(slip: Slip, lang: Lang = "sw") {
 function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
   const lang = useLang();
   return (
-    <li className="flex flex-col gap-2.5 border-b border-[#EEF1EF] px-4 py-3">
-      <div className="flex justify-between text-[11px] font-bold tracking-wide text-muted uppercase">
-        <span>{p.league}</span>
-        <span className="text-pitch">{timeHM(p.kickoffAt)}</span>
+    <li className="flex flex-col gap-2 border-b border-chalk px-4 py-3.5 last:border-b-0">
+      <div className="flex justify-between gap-3 text-xs font-semibold text-muted">
+        <span className="truncate">{p.league}</span>
+        <span className="flex-none font-bold text-ink-2">{timeHM(p.kickoffAt)}</span>
       </div>
       <div className="flex items-center gap-3">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-[15px] font-bold"><TeamBadge name={p.home} />{p.home}</div>
-          <div className="flex items-center gap-2 text-[15px] font-bold"><TeamBadge name={p.away} />{p.away}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center gap-2 text-[16px] font-bold"><TeamBadge name={p.home} /><span className="leading-tight">{p.home}</span></div>
+          <div className="flex items-center gap-2 text-[16px] font-bold"><TeamBadge name={p.away} /><span className="leading-tight">{p.away}</span></div>
         </div>
         {showResult && p.homeGoals != null && (
           <div className="font-display text-2xl font-extrabold leading-tight text-ink-2">
             {p.homeGoals}<br />{p.awayGoals}
           </div>
         )}
-        <div className="flex min-w-[118px] flex-col overflow-hidden rounded-[10px] border-[1.5px] border-pitch">
-          <div className="bg-pitch px-2 py-1.5 text-center text-[11px] font-bold leading-tight text-white">
-            {selectionLabel(p.selection, p.home, p.away, lang)}
-          </div>
-          <div className="flex items-center justify-center gap-1.5 bg-accent py-0.5">
-            <span className="font-display text-2xl font-extrabold">{odds(p.odds)}</span>
+        <div className="flex w-[clamp(96px,30vw,112px)] flex-none flex-col items-center gap-0.5 rounded-xl bg-chalk px-2 py-2 text-center">
+          <span className="text-[12px] leading-tight font-semibold text-ink-2">{selectionLabel(p.selection, p.home, p.away, lang)}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="font-display text-[26px] leading-none font-extrabold">{odds(p.odds)}</span>
             {showResult && p.state !== "pending" && <ResultBadge state={p.state} small />}
-          </div>
+          </span>
         </div>
       </div>
     </li>
   );
 }
 
-/** The free slip as a betting coupon: green pick box, yellow odds pill, green total bar. */
+/** Total odds + copy, on the tear-off stub of a ticket. */
+export function TicketStub({ count, total, copyText, dark = false }: { count: number; total: number; copyText: string; dark?: boolean }) {
+  const t = useT();
+  return (
+    <div
+      className={`ticket-stub flex items-center justify-between gap-3 px-4 pt-4 pb-3.5 ${dark ? "bg-vip-ink text-white [--tear:#2b3a30]" : "bg-card"}`}
+    >
+      <div>
+        <div className={`text-xs font-semibold ${dark ? "text-gold-foil" : "text-muted"}`}>{t.slip.totalOdds(count)}</div>
+        <div className={`font-display text-[44px] leading-none font-extrabold ${dark ? "text-white" : "text-ink"}`}>{odds(total)}</div>
+      </div>
+      <CopyButton text={copyText} />
+    </div>
+  );
+}
+
+/** The free slip as a paper betting ticket with a tear-off stub. */
 export function SlipCard({ slip, label }: { slip: Slip; label?: string }) {
   const t = useT();
   const lang = useLang();
   label ??= t.home.slipTitle.leo;
   const settled = slip.status !== "pending";
   return (
-    <section className="reveal overflow-hidden rounded-2xl bg-card shadow-[0_1px_0_#D5DCD7]" aria-label={label}>
-      <div className="flex items-center justify-between border-b border-[#EEF1EF] px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="rounded-md bg-won px-2 py-1 text-[11px] font-extrabold text-white">{t.slip.free}</span>
-          <h2 className="font-display text-[21px] font-extrabold">{label}</h2>
+    <section className="reveal text-ink drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)]" aria-label={label}>
+      <div className="ticket-top bg-card pb-2">
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
+          <div className="min-w-0">
+            <span className="text-xs font-bold text-won">{t.slip.free}</span>
+            <h2 className="font-display text-[26px] leading-none font-extrabold">{label}</h2>
+          </div>
+          {settled ? (
+            <ResultBadge state={slip.status} />
+          ) : (
+            <p className="text-right text-xs leading-tight text-muted">
+              {t.slip.posted(timeHM(slip.publishedAt))}<br />{t.slip.beforeKickoff}
+            </p>
+          )}
         </div>
-        {settled ? (
-          <ResultBadge state={slip.status} />
-        ) : (
-          <p className="text-right text-[11px] leading-tight text-muted">
-            {t.slip.posted(timeHM(slip.publishedAt))}<br />{t.slip.beforeKickoff}
-          </p>
-        )}
+        <ul>{slip.picks.map((p) => <PickRow key={p.id} p={p} showResult={settled || p.state !== "pending"} />)}</ul>
       </div>
-      <ul>{slip.picks.map((p) => <PickRow key={p.id} p={p} showResult={settled || p.state !== "pending"} />)}</ul>
-      <div className="flex items-center justify-between bg-pitch px-4 py-3 text-white">
-        <div>
-          <div className="text-xs opacity-80">{t.slip.totalOdds(slip.picks.length)}</div>
-          <div className="font-display text-4xl leading-none font-extrabold text-accent">{odds(totalOdds(slip.picks))}</div>
-        </div>
-        <CopyButton text={slipText(slip, lang)} />
-      </div>
+      <TicketStub count={slip.picks.length} total={totalOdds(slip.picks)} copyText={slipText(slip, lang)} />
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { SlipCard } from "@/components/Slip";
-import { VipCard } from "@/components/VipCard";
+import { VipCard, VipPromo } from "@/components/VipCard";
 import { RecordStrip } from "@/components/RecordStrip";
 import { currentUser, vipUntil } from "@/lib/auth";
 import { getStore } from "@/lib/store";
@@ -45,7 +45,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </h1>
           <LangSwitch />
           {user ? (
-            <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-xl bg-pitch-2 px-3 text-sm font-bold whitespace-nowrap sm:px-4">
+            <Link href="/akaunti" className="press flex h-11 max-w-[30vw] flex-none items-center truncate rounded-xl bg-white/10 px-3 text-sm font-bold whitespace-nowrap sm:px-4">
               {vipEnd ? "VIP ✓" : user.name.split(" ")[0]}
             </Link>
           ) : (
@@ -54,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           )}
         </div>
-        <nav className="mt-3 flex" aria-label={t.home.daysAria}>
+        <nav className="mt-3 mb-3.5 flex rounded-2xl bg-white/10 p-1" aria-label={t.home.daysAria}>
           {DAYS.map((x) => {
             const on = x.key === day.key;
             return (
@@ -63,8 +63,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 href={x.key === "leo" ? "/" : `/?d=${x.key}`}
                 scroll={false}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-11 flex-1 items-center justify-center text-sm font-bold ${
-                  on ? "text-accent shadow-[inset_0_-3px_0_var(--color-accent)]" : "text-pitch-ink"
+                className={`press flex min-h-11 flex-1 items-center justify-center rounded-xl text-[15px] font-bold ${
+                  on ? "bg-white text-ink" : "text-on-field-2"
                 }`}
               >
                 {t.home.days[x.key]}
@@ -74,10 +74,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </nav>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
-        <p className="px-1 text-xs font-semibold text-muted">{dayLabel(date, lang)}</p>
-
-        {day.key === "leo" && <RecordStrip r={record(last30)} />}
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4">
+        <p className="px-1 text-sm font-semibold text-on-field-2">{dayLabel(date, lang)}</p>
 
         {free ? (
           <SlipCard slip={free} label={t.home.slipTitle[day.key]} />
@@ -85,11 +83,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <Empty dayKey={day.key} t={t} />
         )}
 
-        {vip && <VipCard view={vipView(vip, Boolean(vipEnd))} />}
+        {vip ? <VipCard view={vipView(vip, Boolean(vipEnd))} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 
-        <p className="px-2 text-center text-[11px] leading-relaxed text-muted">
+        {day.key === "leo" && <RecordStrip r={record(last30)} />}
+
+        <p className="px-2 pb-2 text-center text-xs leading-relaxed text-on-field-2">
           {t.home.disclaimer}{" "}
-          <Link href="/jinsi" className="tap font-bold text-pitch underline">{t.home.howLink}</Link>
+          <Link href="/jinsi" className="tap font-bold text-on-field underline underline-offset-2">{t.home.howLink}</Link>
         </p>
       </main>
     </>
@@ -97,18 +97,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 }
 
 // A dead end still leads somewhere (Glide rule 6).
-function Empty({ dayKey, t }: { dayKey: string; t: (typeof dict)["sw"] }) {
+function Empty({ dayKey, t }: { dayKey: "jana" | "leo" | "kesho"; t: (typeof dict)["sw"] }) {
+  const copy =
+    dayKey === "leo" ? { title: t.home.emptyTodayTitle, body: t.home.emptyTodayBody }
+    : dayKey === "kesho" ? { title: t.home.emptyTomorrowTitle, body: t.home.emptyTomorrowBody }
+    : { title: t.home.emptyTitle, body: t.home.emptyBody };
   return (
-    <section className="flex flex-col items-center gap-3 rounded-2xl bg-card px-5 py-8 text-center">
-      <h2 className="font-display text-2xl font-extrabold">
-        {dayKey === "kesho" ? t.home.emptyTomorrowTitle : t.home.emptyTitle}
-      </h2>
-      <p className="text-sm text-ink-2">
-        {dayKey === "kesho" ? t.home.emptyTomorrowBody : t.home.emptyBody}
-      </p>
-      <div className="flex gap-2">
-        <Link href="/" className="press rounded-xl bg-accent px-4 py-3 text-sm font-extrabold">{t.home.todaySlip}</Link>
-        <Link href="/matokeo" className="press rounded-xl bg-ground px-4 py-3 text-sm font-bold">{t.home.allResults}</Link>
+    <section className="ticket-ghost flex flex-col items-start gap-3 px-5 py-6">
+      <span className="flex gap-1.5" aria-hidden>
+        {[0, 1, 2].map((i) => <span key={i} className="h-2 w-8 rounded-full bg-white/15" />)}
+      </span>
+      <h2 className="font-display text-[28px] leading-none font-extrabold text-white">{copy.title}</h2>
+      <p className="text-[15px] leading-snug text-on-field-2">{copy.body}</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {dayKey !== "leo" && (
+          <Link href="/" className="press flex h-12 items-center rounded-xl bg-white px-4 text-[15px] font-extrabold text-ink">{t.home.todaySlip}</Link>
+        )}
+        <Link href="/matokeo" className="press flex h-12 items-center rounded-xl bg-white/10 px-4 text-[15px] font-bold text-white">{t.home.allResults}</Link>
       </div>
     </section>
   );
