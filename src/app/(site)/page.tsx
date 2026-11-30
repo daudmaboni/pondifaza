@@ -52,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <TabHeader title={<span className="capitalize">{dayLabel(date, lang)}</span>} />
 
       {/* Day switcher sits just under the bar, so the bar is the same height on every tab. */}
-      <div className="mx-auto max-w-md px-3 pt-4 lg:max-w-6xl lg:px-5 lg:pt-6">
+      <div className="mx-auto max-w-3xl px-3 pt-4 lg:max-w-6xl lg:px-5 lg:pt-6">
         <nav className="glass-track relative flex rounded-full p-1 lg:w-[400px]" aria-label={t.home.daysAria}>
           {/* White outlined pill that slides to the chosen day. */}
           <span
@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </nav>
       </div>
 
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-5">
+      <main className="mx-auto flex max-w-3xl flex-col gap-4 px-3 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-5">
         <div className="flex flex-col gap-4">
 
         {day.key === "leo" && (

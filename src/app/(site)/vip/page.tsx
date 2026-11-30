@@ -35,7 +35,7 @@ export default async function VipPage() {
     <>
       <TabHeader title={t.vip.title} />
 
-      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
+      <main className="mx-auto flex max-w-3xl flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
         <div className="flex flex-col gap-3">
         {vipEnd && (
           <p className="rounded-[24px] bg-won-soft px-5 py-3.5 text-sm font-semibold text-won">

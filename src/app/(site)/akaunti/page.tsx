@@ -27,7 +27,7 @@ export default async function Account() {
     return (
       <>
         <TabHeader title={t.account.title} />
-        <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
+        <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
           <p className="text-sm text-ink-2">{t.account.guest}</p>
           <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-white">{t.common.signupFree}</Link>
           <Link href="/ingia" className="press flex h-[54px] items-center justify-center card font-semibold">{t.account.haveAccount}</Link>
@@ -43,7 +43,7 @@ export default async function Account() {
   return (
     <>
       <TabHeader title={t.account.title} />
-      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-4">
+      <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-4">
         <section className="card p-5">
           <p className="text-lg font-semibold">{user.name}</p>
           <p className="text-sm text-muted">{maskPhone(user.phone)}</p>

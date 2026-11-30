@@ -26,7 +26,7 @@ export default async function PaymentStatus() {
       <AppHeader sticky={false}>
         <h1 className="pb-4 font-display text-2xl font-medium">{t.payStatus.title}</h1>
       </AppHeader>
-      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col items-center gap-3 px-3 pt-8 text-center">
+      <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col items-center gap-3 px-3 pt-8 text-center">
         {!payment && (
           <>
             <p className="text-sm text-ink-2">{t.payStatus.none}</p>

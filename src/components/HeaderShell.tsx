@@ -28,7 +28,7 @@ export function HeaderShell({ children, sticky = true }: { children: React.React
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-2">
+      <div className="mx-auto max-w-3xl px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-2">
         {children}
       </div>
     </header>
