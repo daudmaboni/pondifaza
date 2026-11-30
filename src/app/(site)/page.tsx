@@ -66,10 +66,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           )}
         </div>
         <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
-        <div className="hidden min-w-0 lg:block">
-          <h2 className="font-display text-[40px] leading-none font-medium capitalize">{dayLabel(date, lang)}</h2>
+        <div className="mt-5 min-w-0 lg:mt-0">
+          <p className="text-[13px] text-on-field-2">{t.home.slipsFor}</p>
+          <h2 className="mt-0.5 font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] capitalize lg:mt-1 lg:text-[44px] lg:leading-none">{dayLabel(date, lang)}</h2>
         </div>
-        <nav className="mt-4 mb-4 flex rounded-full border border-white/[0.06] bg-white/[0.07] p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
+        <nav className="mt-4 mb-[18px] flex rounded-full border border-white/[0.06] bg-white/[0.07] p-1 lg:my-0 lg:w-[400px] lg:flex-none" aria-label={t.home.daysAria}>
           {DAYS.map((x) => {
             const on = x.key === day.key;
             return (
@@ -92,7 +93,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-8 lg:pt-8">
         <div className="flex flex-col gap-4">
-        <p className="px-1 text-[13px] font-medium tracking-wide text-muted uppercase lg:hidden">{dayLabel(date, lang)}</p>
 
         {day.key === "leo" && (
           <NextKickoff

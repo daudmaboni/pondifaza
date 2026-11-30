@@ -26,7 +26,7 @@ export function AppHeader({ children, sticky = true, langSwitch = true }: { chil
 
   return (
     <header
-      className={`forest sticky top-0 z-20 rounded-b-[28px] text-white shadow-[0_8px_24px_-12px_rgba(10,28,20,0.45)] transition-transform duration-300 ease-out lg:static lg:rounded-b-[32px] forest-flat-lg ${
+      className={`forest sticky top-0 z-20 rounded-b-[30px] text-white shadow-[0_8px_24px_-12px_rgba(10,28,20,0.45)] transition-transform duration-300 ease-out lg:static lg:rounded-b-[32px] forest-flat-lg ${
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >

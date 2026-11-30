@@ -68,6 +68,7 @@ const sw = {
     allResults: "Matokeo yote",
     nextKickoff: "Mechi inayofuata inaanza baada ya",
     liveNow: (n: number) => `Mechi ${n} zinachezwa sasa`,
+    slipsFor: "Mikeka ya",
   },
   record: {
     title: "Rekodi ya siku 30",
@@ -358,6 +359,7 @@ const en: Dict = {
     allResults: "All results",
     nextKickoff: "Next kickoff in",
     liveNow: (n) => `${n} ${n === 1 ? "match" : "matches"} live now`,
+    slipsFor: "Slips for",
   },
   record: {
     title: "Last 30 days",
