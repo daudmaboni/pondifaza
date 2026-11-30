@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { publishSlip } from "@/app/actions/admin";
+import type { Fixture, Selection } from "@/lib/types";
+import { selectionLabel } from "@/lib/format";
+
+const PRESETS: { key: string; sel: Selection }[] = [
+  { key: "1x2:home", sel: { market: "1x2", outcome: "home" } },
+  { key: "1x2:draw", sel: { market: "1x2", outcome: "draw" } },
+  { key: "1x2:away", sel: { market: "1x2", outcome: "away" } },
+  { key: "dc:1X", sel: { market: "dc", outcome: "1X" } },
+  { key: "dc:X2", sel: { market: "dc", outcome: "X2" } },
+  { key: "dc:12", sel: { market: "dc", outcome: "12" } },
+  ...[0.5, 1.5, 2.5, 3.5].map((line) => ({ key: `ou:over:${line}`, sel: { market: "ou", side: "over", line } as Selection })),
+  ...[1.5, 2.5, 3.5].map((line) => ({ key: `ou:under:${line}`, sel: { market: "ou", side: "under", line } as Selection })),
+  { key: "btts:yes", sel: { market: "btts", outcome: "yes" } },
+  { key: "btts:no", sel: { market: "btts", outcome: "no" } },
+  { key: "dnb:home", sel: { market: "dnb", outcome: "home" } },
+  { key: "dnb:away", sel: { market: "dnb", outcome: "away" } },
+  ...(["home", "away"] as const).flatMap((team) =>
+    [0.5, 1.5].map((line) => ({ key: `team_ou:${team}:${line}`, sel: { market: "team_ou", team, side: "over", line } as Selection })),
+  ),
+];
+
+type Draft = { fixture: Fixture; preset: string; odds: string };
+
+export function SlipBuilder({ dates }: { dates: { value: string; label: string }[] }) {
+  const [date, setDate] = useState(dates[0].value);
+  const [tier, setTier] = useState<"free" | "vip">("free");
+  const [query, setQuery] = useState("");
+  const [fixtures, setFixtures] = useState<Fixture[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [picks, setPicks] = useState<Draft[]>([]);
+  const [removed, setRemoved] = useState<{ draft: Draft; index: number } | null>(null);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the list while the new date loads
+    setFixtures(null);
+    setLoadError(null);
+    fetch(`/api/admin/fixtures?date=${date}`)
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.json()).error))))
+      .then((d) => alive && setFixtures(d.fixtures))
+      .catch((e) => alive && setLoadError(e.message));
+    return () => { alive = false; };
+  }, [date]);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const chosen = new Set(picks.map((p) => p.fixture.id));
+    return (fixtures ?? [])
+      .filter((f) => !chosen.has(f.id))
+      .filter((f) => !q || `${f.home} ${f.away} ${f.league} ${f.country}`.toLowerCase().includes(q))
+      .slice(0, 40);
+  }, [fixtures, query, picks]);
+
+  const total = picks.reduce((a, p) => a * (Number(p.odds) || 1), 1);
+  const valid = picks.length > 0 && picks.every((p) => Number(p.odds) > 1 && Number(p.odds) < 100);
+
+  function remove(i: number) {
+    setRemoved({ draft: picks[i], index: i });
+    setPicks(picks.filter((_, j) => j !== i));
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setRemoved(null), 6000);
+  }
+  function undo() {
+    if (!removed) return;
+    const next = [...picks];
+    next.splice(removed.index, 0, removed.draft);
+    setPicks(next);
+    setRemoved(null);
+  }
+
+  function publish() {
+    setResult(null);
+    start(async () => {
+      const payload = {
+        date, tier,
+        picks: picks.map((p) => ({
+          fixtureId: p.fixture.id, league: `${p.fixture.country} · ${p.fixture.league}`,
+          home: p.fixture.home, away: p.fixture.away, kickoffAt: p.fixture.kickoffAt,
+          selection: PRESETS.find((x) => x.key === p.preset)!.sel, odds: Math.round(Number(p.odds) * 100) / 100,
+        })),
+      };
+      const r = await publishSlip(JSON.stringify(payload));
+      if (r.ok) { setPicks([]); setResult({ ok: true, text: "Mkeka umewekwa ✓ Unaonekana kwenye site sasa." }); }
+      else setResult({ ok: false, text: r.error });
+    });
+  }
+
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="flex flex-wrap gap-2">
+        <Seg value={date} onChange={setDate} options={dates} />
+        <Seg value={tier} onChange={(v) => setTier(v as "free" | "vip")} options={[{ value: "free", label: "Bure" }, { value: "vip", label: "VIP" }]} />
+      </section>
+
+      <section className="rounded-2xl bg-card p-4">
+        <h2 className="mb-2 font-bold">Mkeka ({picks.length})</h2>
+        {picks.length === 0 && <p className="text-sm text-muted">Chagua mechi kutoka orodha hapa chini.</p>}
+        <ul className="flex flex-col gap-2">
+          {picks.map((p, i) => (
+            <li key={p.fixture.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-ground p-2.5">
+              <span className="min-w-[160px] flex-1 text-sm">
+                <strong>{p.fixture.home} vs {p.fixture.away}</strong>
+                <span className="block text-xs text-muted">{p.fixture.league} · {time(p.fixture.kickoffAt)}</span>
+              </span>
+              <label className="sr-only" htmlFor={`m${i}`}>Soko</label>
+              <select id={`m${i}`} value={p.preset} onChange={(e) => setPicks(picks.map((x, j) => (j === i ? { ...x, preset: e.target.value } : x)))}
+                className="h-11 rounded-lg border border-line bg-card px-2 text-sm">
+                {PRESETS.map((o) => <option key={o.key} value={o.key}>{selectionLabel(o.sel, p.fixture.home, p.fixture.away)}</option>)}
+              </select>
+              <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
+              <input id={`o${i}`} inputMode="decimal" placeholder="Odds" value={p.odds}
+                onChange={(e) => setPicks(picks.map((x, j) => (j === i ? { ...x, odds: e.target.value.replace(",", ".") } : x)))}
+                className={`h-11 w-20 rounded-lg border bg-card px-2 text-center font-bold ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line"}`} />
+              <button onClick={() => remove(i)} className="press h-11 rounded-lg px-3 text-sm font-bold text-danger">Ondoa</button>
+            </li>
+          ))}
+        </ul>
+        {picks.length > 0 && (
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="text-sm">Odds jumla <strong className="font-display text-2xl">{total.toFixed(2)}</strong></p>
+            <button disabled={!valid || pending} onClick={publish} className="press h-12 rounded-xl bg-accent px-5 font-extrabold shadow-[0_2px_0_var(--color-accent-deep)]">
+              {pending ? "Inaweka…" : `Weka mkeka wa ${tier === "vip" ? "VIP" : "bure"}`}
+            </button>
+          </div>
+        )}
+        {result && <p aria-live="polite" className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${result.ok ? "bg-won-soft text-won" : "bg-lost-soft text-lost"}`}>{result.text}</p>}
+        <p className="mt-2 text-xs text-muted">Ukishaweka, pick haiwezi kubadilishwa mechi ikianza. Tumia line za nusu tu (1.5, 2.5).</p>
+      </section>
+
+      <section className="rounded-2xl bg-card p-4">
+        <label htmlFor="q" className="mb-2 block font-bold">Tafuta mechi</label>
+        <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Timu, ligi au nchi…"
+          className="mb-3 h-12 w-full rounded-xl border border-line px-3" />
+        {loadError && <p className="text-sm font-semibold text-lost">Imeshindikana kupata mechi: {loadError}</p>}
+        {!fixtures && !loadError && <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-14" />)}</div>}
+        {fixtures && shown.length === 0 && (
+          <div className="text-sm text-ink-2">
+            Hakuna mechi {query ? <>ya &ldquo;<strong>{query}</strong>&rdquo;</> : ""} ambayo bado haijaanza.{" "}
+            {query && <button onClick={() => setQuery("")} className="font-bold text-pitch underline">Futa utafutaji</button>}
+            {dates.length > 1 && date === dates[0].value && <> · <button onClick={() => setDate(dates[1].value)} className="font-bold text-pitch underline">Angalia kesho</button></>}
+          </div>
+        )}
+        <ul className="flex flex-col divide-y divide-line">
+          {shown.map((f) => (
+            <li key={f.id}>
+              <button onClick={() => setPicks([...picks, { fixture: f, preset: "1x2:home", odds: "" }])}
+                className="press flex w-full items-center gap-3 py-2.5 text-left">
+                <span className="w-12 text-sm font-bold text-pitch">{time(f.kickoffAt)}</span>
+                <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
+                <span className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-extrabold">+ Ongeza</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {removed && (
+        <div role="status" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-lg">
+          <span>Umeondoa {removed.draft.fixture.home} vs {removed.draft.fixture.away}</span>
+          <button onClick={undo} className="press font-extrabold text-accent">Rudisha</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <div className="flex rounded-xl bg-card p-1">
+      {options.map((o) => (
+        <button key={o.value} onClick={() => onChange(o.value)} aria-pressed={o.value === value}
+          className={`press min-h-10 rounded-lg px-4 text-sm font-bold ${o.value === value ? "bg-pitch text-white" : "text-ink-2"}`}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

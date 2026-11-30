@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+
+/*
+ * Sportsbook palette from the approved design:
+ * pitch green for the brand, yellow as the ONE action accent (Glide rule 13),
+ * green/orange for won/lost, red only for danger.
+ */
+@theme {
+  --color-pitch: #0b4d2c;
+  --color-pitch-2: #0e5e37;
+  --color-pitch-ink: #b9d3c4;
+  --color-accent: #ffd60a;
+  --color-accent-deep: #c9a600;
+  --color-ground: #e9eeea;
+  --color-card: #ffffff;
+  --color-ink: #0f1a14;
+  --color-ink-2: #3d4a43;
+  --color-muted: #5e6b64;
+  --color-line: #dde3df;
+  --color-won: #12a150;
+  --color-won-soft: #e3f5ea;
+  --color-lost: #d9480f;
+  --color-lost-soft: #fde8df;
+  --color-void: #c5cec9;
+  --color-vip: #111111;
+  --color-vip-2: #1c1c1c;
+  --color-gold: #e0a800;
+  --color-danger: #c92a2a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Inter Variable", sans-serif;
+
+  /* Glide motion tokens: press ~0.16s, reveal ~0.7s, ease-out. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* A button looks like one and moves when pressed (Glide rule 4). */
+.press {
+  transition: transform 160ms var(--ease-out-soft), opacity 160ms, background-color 160ms;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.press:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Skeleton: show the page's shape while loading (Glide rule 12). */
+.skeleton {
+  background: linear-gradient(90deg, #dfe5e1 0%, #eef2ef 50%, #dfe5e1 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  border-radius: 12px;
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+.reveal {
+  animation: reveal 0.5s var(--ease-out-soft) both;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
