@@ -2,28 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { publishSlip } from "@/app/actions/admin";
-import type { Fixture, Selection } from "@/lib/types";
+import type { Fixture } from "@/lib/types";
+import { PRESETS, type OddsBook } from "@/lib/presets";
 import { selectionLabel } from "@/lib/format";
 
-const PRESETS: { key: string; sel: Selection }[] = [
-  { key: "1x2:home", sel: { market: "1x2", outcome: "home" } },
-  { key: "1x2:draw", sel: { market: "1x2", outcome: "draw" } },
-  { key: "1x2:away", sel: { market: "1x2", outcome: "away" } },
-  { key: "dc:1X", sel: { market: "dc", outcome: "1X" } },
-  { key: "dc:X2", sel: { market: "dc", outcome: "X2" } },
-  { key: "dc:12", sel: { market: "dc", outcome: "12" } },
-  ...[0.5, 1.5, 2.5, 3.5].map((line) => ({ key: `ou:over:${line}`, sel: { market: "ou", side: "over", line } as Selection })),
-  ...[1.5, 2.5, 3.5].map((line) => ({ key: `ou:under:${line}`, sel: { market: "ou", side: "under", line } as Selection })),
-  { key: "btts:yes", sel: { market: "btts", outcome: "yes" } },
-  { key: "btts:no", sel: { market: "btts", outcome: "no" } },
-  { key: "dnb:home", sel: { market: "dnb", outcome: "home" } },
-  { key: "dnb:away", sel: { market: "dnb", outcome: "away" } },
-  ...(["home", "away"] as const).flatMap((team) =>
-    [0.5, 1.5].map((line) => ({ key: `team_ou:${team}:${line}`, sel: { market: "team_ou", team, side: "over", line } as Selection })),
-  ),
-];
+/** book: odds from the API ("loading" while fetching, null = none). auto: odds box still holds the API price. */
+type Draft = { fixture: Fixture; preset: string; odds: string; book: OddsBook | null | "loading" | "error"; auto: boolean };
 
-type Draft = { fixture: Fixture; preset: string; odds: string };
+const priceFor = (book: Draft["book"], preset: string) =>
+  book && typeof book === "object" && book.odds[preset] ? book.odds[preset].toFixed(2) : "";
 
 export function SlipBuilder({ dates }: { dates: { value: string; label: string }[] }) {
   const [date, setDate] = useState(dates[0].value);
@@ -60,6 +47,19 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
 
   const total = picks.reduce((a, p) => a * (Number(p.odds) || 1), 1);
   const valid = picks.length > 0 && picks.every((p) => Number(p.odds) > 1 && Number(p.odds) < 100);
+
+  function update(id: number, fn: (d: Draft) => Draft) {
+    setPicks((all) => all.map((d) => (d.fixture.id === id ? fn(d) : d)));
+  }
+
+  function add(f: Fixture) {
+    setPicks((all) => [...all, { fixture: f, preset: "1x2:home", odds: "", book: "loading", auto: true }]);
+    fetch(`/api/admin/odds?fixture=${f.id}`)
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.json()).error))))
+      .then((d: { book: OddsBook | null }) =>
+        update(f.id, (x) => ({ ...x, book: d.book, odds: x.auto ? priceFor(d.book, x.preset) : x.odds })))
+      .catch(() => update(f.id, (x) => ({ ...x, book: "error" })));
+  }
 
   function remove(i: number) {
     setRemoved({ draft: picks[i], index: i });
@@ -110,15 +110,23 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
               <span className="min-w-[160px] flex-1 text-sm">
                 <strong>{p.fixture.home} vs {p.fixture.away}</strong>
                 <span className="block text-xs text-muted">{p.fixture.league} · {time(p.fixture.kickoffAt)}</span>
+                <OddsHint d={p} />
               </span>
               <label className="sr-only" htmlFor={`m${i}`}>Soko</label>
-              <select id={`m${i}`} value={p.preset} onChange={(e) => setPicks(picks.map((x, j) => (j === i ? { ...x, preset: e.target.value } : x)))}
+              <select id={`m${i}`} value={p.preset} onChange={(e) => {
+                const preset = e.target.value;
+                update(p.fixture.id, (x) => {
+                  // Keep a number the admin typed; otherwise show the API price for the new market.
+                  const api = priceFor(x.book, preset);
+                  return x.auto || !x.odds ? { ...x, preset, odds: api, auto: true } : { ...x, preset };
+                });
+              }}
                 className="h-11 rounded-lg border border-line bg-card px-2 text-sm">
                 {PRESETS.map((o) => <option key={o.key} value={o.key}>{selectionLabel(o.sel, p.fixture.home, p.fixture.away)}</option>)}
               </select>
               <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
-              <input id={`o${i}`} inputMode="decimal" placeholder="Odds" value={p.odds}
-                onChange={(e) => setPicks(picks.map((x, j) => (j === i ? { ...x, odds: e.target.value.replace(",", ".") } : x)))}
+              <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
+                onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
                 className={`h-11 w-20 rounded-lg border bg-card px-2 text-center font-bold ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line"}`} />
               <button onClick={() => remove(i)} className="press h-11 rounded-lg px-3 text-sm font-bold text-danger">Ondoa</button>
             </li>
@@ -152,7 +160,7 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         <ul className="flex flex-col divide-y divide-line">
           {shown.map((f) => (
             <li key={f.id}>
-              <button onClick={() => setPicks([...picks, { fixture: f, preset: "1x2:home", odds: "" }])}
+              <button onClick={() => add(f)}
                 className="press flex w-full items-center gap-3 py-2.5 text-left">
                 <span className="w-12 text-sm font-bold text-pitch">{time(f.kickoffAt)}</span>
                 <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
@@ -171,6 +179,15 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       )}
     </div>
   );
+}
+
+function OddsHint({ d }: { d: Draft }) {
+  if (d.book === "loading") return <span className="block text-xs text-muted">Inatafuta odds…</span>;
+  if (d.book === "error") return <span className="block text-xs font-semibold text-lost">Odds hazikupatikana — andika mwenyewe</span>;
+  if (!d.book) return <span className="block text-xs font-semibold text-ink-2">Hakuna odds za mechi hii — andika mwenyewe</span>;
+  if (!d.auto) return <span className="block text-xs text-muted">Odds umeandika mwenyewe{priceFor(d.book, d.preset) ? ` · ${d.book.bookmaker}: ${priceFor(d.book, d.preset)}` : ""}</span>;
+  if (!d.odds) return <span className="block text-xs font-semibold text-ink-2">{d.book.bookmaker} haina soko hili — andika mwenyewe</span>;
+  return <span className="block text-xs text-won">Odds za {d.book.bookmaker} ✓</span>;
 }
 
 function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
