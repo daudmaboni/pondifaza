@@ -36,29 +36,29 @@ export function PaymentRow({ row }: { row: Row }) {
     setState("idle");
   }
 
-  if (state === "confirmed") return <li className="rounded-2xl bg-won-soft p-4 text-sm font-semibold text-won">✓ {row.userName}: VIP imefunguliwa ({row.planName})</li>;
-  if (state === "rejected") return <li className="rounded-2xl bg-lost-soft p-4 text-sm font-semibold text-lost">{row.reference} imekataliwa</li>;
+  if (state === "confirmed") return <li className="reveal rounded-[24px] bg-won-soft p-5 text-sm font-semibold text-won">✓ {row.userName}: VIP imefunguliwa ({row.planName})</li>;
+  if (state === "rejected") return <li className="reveal rounded-[24px] bg-lost-soft p-5 text-sm font-semibold text-lost">{row.reference} imekataliwa</li>;
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+    <li className="card flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-semibold">{row.userName} <span className="font-normal text-muted">{row.userPhone}</span></p>
-          <p className="text-sm text-ink-2">{row.planName} · <strong>{row.amount}</strong> · {row.created}</p>
+          <p className="text-lg font-semibold">{row.userName} <span className="text-sm font-normal text-muted">{row.userPhone}</span></p>
+          <p className="text-sm text-ink-2">{row.planName} · <strong className="text-won">{row.amount}</strong> · {row.created}</p>
         </div>
-        <p className="rounded-lg bg-ground px-2.5 py-1.5 font-mono text-base font-semibold ">{row.reference}</p>
+        <p className="rounded-xl bg-ground px-3 py-1.5 font-mono text-base font-semibold tracking-wide">{row.reference}</p>
       </div>
       {state === "rejecting" ? (
-        <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-sm text-white">
+        <div className="flex h-12 items-center justify-between rounded-full bg-ink px-5 text-sm text-white">
           <span>Inakataliwa…</span>
-          <button onClick={undo} className="press font-semibold text-accent">Rudisha</button>
+          <button onClick={undo} className="press tap font-semibold text-gem">Rudisha</button>
         </div>
       ) : (
         <div className="flex gap-2">
-          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-xl bg-accent font-semibold text-white">
+          <button disabled={pending} onClick={confirm} className="press h-12 flex-1 rounded-full bg-accent font-semibold text-white">
             {pending ? "Inathibitisha…" : "Thibitisha · fungua VIP"}
           </button>
-          <button disabled={pending} onClick={reject} className="press h-12 rounded-xl border-2 border-danger px-4 font-semibold text-danger">
+          <button disabled={pending} onClick={reject} className="press h-12 rounded-full border-[1.5px] border-danger px-5 font-semibold text-danger">
             Kataa malipo
           </button>
         </div>

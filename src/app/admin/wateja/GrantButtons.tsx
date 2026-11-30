@@ -12,7 +12,7 @@ export function GrantButtons({ userId }: { userId: string }) {
       <span className="text-xs text-muted">Ongeza VIP:</span>
       {[1, 7, 30].map((d) => (
         <button key={d} disabled={pending} onClick={() => start(async () => { const r = await grantVip(userId, d); if (r.ok) setDone(d); })}
-          className={`press h-10 rounded-lg px-3 text-sm font-semibold ${done === d ? "bg-won text-white" : "bg-ground"}`}>
+          className={`press h-10 rounded-full px-4 text-sm font-semibold tabular-nums ${done === d ? "bg-won text-white" : "bg-ground text-ink"}`}>
           {done === d ? `+${d} ✓` : `+${d}`}
         </button>
       ))}

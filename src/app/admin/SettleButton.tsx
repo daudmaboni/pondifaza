@@ -18,7 +18,7 @@ export function SettleButton() {
             setMsg("Imeshindikana kufikia live scores. Jaribu tena.");
           }
         })}
-        className="press h-12 rounded-xl bg-pitch px-5 font-semibold text-white"
+        className="press h-12 rounded-full bg-accent px-6 font-semibold text-white"
       >
         {pending ? "Inaangalia…" : "Angalia matokeo sasa"}
       </button>

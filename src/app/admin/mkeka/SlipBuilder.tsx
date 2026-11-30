@@ -5,6 +5,7 @@ import { publishSlip } from "@/app/actions/admin";
 import type { Fixture } from "@/lib/types";
 import { PRESETS, type OddsBook } from "@/lib/presets";
 import { selectionLabel } from "@/lib/format";
+import { inputCls } from "../ui";
 
 /** book: odds from the API ("loading" while fetching, null = none). auto: odds box still holds the API price. */
 type Draft = { fixture: Fixture; preset: string; odds: string; book: OddsBook | null | "loading" | "error"; auto: boolean };
@@ -101,12 +102,15 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
         <Seg value={tier} onChange={(v) => setTier(v as "free" | "vip")} options={[{ value: "free", label: "Bure" }, { value: "vip", label: "VIP" }]} />
       </section>
 
-      <section className="rounded-2xl bg-card p-4">
-        <h2 className="mb-2 font-semibold">Mkeka ({picks.length})</h2>
-        {picks.length === 0 && <p className="text-sm text-muted">Chagua mechi kutoka orodha hapa chini.</p>}
+      <section className={`rounded-[24px] p-5 ${tier === "vip" ? "forest" : "card"}`}>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-xl">Mkeka {tier === "vip" ? "wa VIP" : "wa bure"}</h2>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${tier === "vip" ? "bg-gem-soft text-gem" : "bg-ground text-ink-2"}`}>{picks.length} mechi</span>
+        </div>
+        {picks.length === 0 && <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-muted"}`}>Chagua mechi kutoka orodha hapa chini.</p>}
         <ul className="flex flex-col gap-2">
           {picks.map((p, i) => (
-            <li key={p.fixture.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-ground p-2.5">
+            <li key={p.fixture.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-ground p-3 text-ink">
               <span className="min-w-[160px] flex-1 text-sm">
                 <strong>{p.fixture.home} vs {p.fixture.away}</strong>
                 <span className="block text-xs text-muted">{p.fixture.league} · {time(p.fixture.kickoffAt)}</span>
@@ -121,33 +125,33 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
                   return x.auto || !x.odds ? { ...x, preset, odds: api, auto: true } : { ...x, preset };
                 });
               }}
-                className="h-11 rounded-lg border border-line bg-card px-2 text-sm">
+                className="h-11 rounded-full border-[1.5px] border-[#C9D2CC] bg-card px-3 text-sm font-semibold outline-pitch">
                 {PRESETS.map((o) => <option key={o.key} value={o.key}>{selectionLabel(o.sel, p.fixture.home, p.fixture.away)}</option>)}
               </select>
               <label className="sr-only" htmlFor={`o${i}`}>Odds</label>
               <input id={`o${i}`} inputMode="decimal" placeholder={p.book === "loading" ? "…" : "Odds"} value={p.odds}
                 onChange={(e) => { const odds = e.target.value.replace(",", "."); update(p.fixture.id, (x) => ({ ...x, odds, auto: false })); }}
-                className={`h-11 w-20 rounded-lg border bg-card px-2 text-center font-semibold ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-line"}`} />
-              <button onClick={() => remove(i)} className="press h-11 rounded-lg px-3 text-sm font-semibold text-danger">Ondoa</button>
+                className={`h-11 w-20 rounded-full border-[1.5px] bg-card px-2 text-center font-semibold tabular-nums outline-pitch ${p.odds && !(Number(p.odds) > 1) ? "border-danger" : "border-[#C9D2CC]"}`} />
+              <button onClick={() => remove(i)} className="press h-11 rounded-full px-3 text-sm font-semibold text-danger">Ondoa</button>
             </li>
           ))}
         </ul>
         {picks.length > 0 && (
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="text-sm">Odds jumla <strong className="font-display text-2xl">{total.toFixed(2)}</strong></p>
-            <button disabled={!valid || pending} onClick={publish} className="press h-12 rounded-xl bg-accent px-5 font-semibold text-white">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className={`text-sm ${tier === "vip" ? "text-vsub" : "text-ink-2"}`}>Odds jumla <strong className={`font-display text-[28px] tabular-nums ${tier === "vip" ? "text-gem" : "text-ink"}`}>{total.toFixed(2)}</strong></p>
+            <button disabled={!valid || pending} onClick={publish} className={`press h-12 rounded-full px-6 font-semibold ${tier === "vip" ? "btn-gold" : "bg-accent text-white"}`}>
               {pending ? "Inaweka…" : `Weka mkeka wa ${tier === "vip" ? "VIP" : "bure"}`}
             </button>
           </div>
         )}
         {result && <p aria-live="polite" className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${result.ok ? "bg-won-soft text-won" : "bg-lost-soft text-lost"}`}>{result.text}</p>}
-        <p className="mt-2 text-xs text-muted">Ukishaweka, pick haiwezi kubadilishwa mechi ikianza. Tumia line za nusu tu (1.5, 2.5).</p>
+        <p className={`mt-3 text-xs ${tier === "vip" ? "text-vsub" : "text-muted"}`}>Ukishaweka, pick haiwezi kubadilishwa mechi ikianza. Tumia line za nusu tu (1.5, 2.5).</p>
       </section>
 
-      <section className="rounded-2xl bg-card p-4">
-        <label htmlFor="q" className="mb-2 block font-semibold">Tafuta mechi</label>
+      <section className="card p-5">
+        <label htmlFor="q" className="mb-2 block font-display text-xl">Tafuta mechi</label>
         <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Timu, ligi au nchi…"
-          className="mb-3 h-12 w-full rounded-xl border border-line px-3" />
+          className={`${inputCls} mb-3`} />
         {loadError && <p className="text-sm font-semibold text-lost">Imeshindikana kupata mechi: {loadError}</p>}
         {!fixtures && !loadError && <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-14" />)}</div>}
         {fixtures && shown.length === 0 && (
@@ -162,9 +166,9 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
             <li key={f.id}>
               <button onClick={() => add(f)}
                 className="press flex w-full items-center gap-3 py-2.5 text-left">
-                <span className="w-12 text-sm font-semibold text-pitch">{time(f.kickoffAt)}</span>
+                <span className="w-12 text-sm font-semibold tabular-nums text-ink">{time(f.kickoffAt)}</span>
                 <span className="flex-1 text-sm"><strong>{f.home} vs {f.away}</strong><span className="block text-xs text-muted">{f.country} · {f.league}</span></span>
-                <span className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white">+ Ongeza</span>
+                <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white">+ Ongeza</span>
               </button>
             </li>
           ))}
@@ -172,9 +176,9 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
       </section>
 
       {removed && (
-        <div role="status" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-lg">
+        <div role="status" className="reveal fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-full bg-ink px-5 py-3 text-sm text-white shadow-lg">
           <span>Umeondoa {removed.draft.fixture.home} vs {removed.draft.fixture.away}</span>
-          <button onClick={undo} className="press font-semibold text-accent">Rudisha</button>
+          <button onClick={undo} className="press tap font-semibold text-gem">Rudisha</button>
         </div>
       )}
     </div>
@@ -192,10 +196,10 @@ function OddsHint({ d }: { d: Draft }) {
 
 function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
-    <div className="flex rounded-xl bg-card p-1">
+    <div className="glass-track flex rounded-full p-1">
       {options.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)} aria-pressed={o.value === value}
-          className={`press min-h-10 rounded-lg px-4 text-sm font-semibold ${o.value === value ? "bg-pitch text-white" : "text-ink-2"}`}>
+          className={`press min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${o.value === value ? "glass-lens text-ink" : "text-muted hover:text-ink"}`}>
           {o.label}
         </button>
       ))}
