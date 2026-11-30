@@ -76,7 +76,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-3 px-4 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8 lg:pt-6">
+      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-5 lg:pt-6">
         <div className="flex flex-col gap-3 lg:sticky lg:top-24">
         {r.total > 0 && <section className="grid grid-cols-4 gap-1.5">
           {[

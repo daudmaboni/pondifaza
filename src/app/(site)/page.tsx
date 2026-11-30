@@ -97,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-8 lg:pt-8">
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-8">
         <div className="flex flex-col gap-4">
 
         {day.key === "leo" && (

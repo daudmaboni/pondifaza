@@ -27,7 +27,7 @@ export default async function Account() {
     return (
       <>
         <AppHeader sticky={false}><h1 className="pb-4 font-display text-2xl font-medium">{t.account.title}</h1></AppHeader>
-        <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-4 pt-6 text-center">
+        <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-6 text-center">
           <p className="text-sm text-ink-2">{t.account.guest}</p>
           <Link href="/jisajili" className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-white">{t.common.signupFree}</Link>
           <Link href="/ingia" className="press flex h-[54px] items-center justify-center card !rounded-[20px] font-semibold">{t.account.haveAccount}</Link>
@@ -43,7 +43,7 @@ export default async function Account() {
   return (
     <>
       <AppHeader sticky={false}><h1 className="pb-4 font-display text-2xl font-medium">{t.account.title}</h1></AppHeader>
-      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3.5 pt-4">
+      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3 px-3 pt-4">
         <section className="card p-5">
           <p className="text-lg font-semibold">{user.name}</p>
           <p className="text-sm text-muted">{maskPhone(user.phone)}</p>

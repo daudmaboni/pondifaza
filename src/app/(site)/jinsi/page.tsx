@@ -19,7 +19,7 @@ export default async function HowItWorks() {
           <h1 className="font-display text-[clamp(19px,6vw,24px)] leading-tight font-medium">{t.how.title}</h1>
         </div>
       </AppHeader>
-      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-2 px-3.5 pt-4">
+      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-2 px-3 pt-4">
         {t.how.rules.map(([title, body], i) => (
           <section key={title} className="flex gap-3 card p-5">
             <span className="flex size-7 flex-none items-center justify-center rounded-full bg-pitch text-xs font-semibold text-white">{i + 1}</span>

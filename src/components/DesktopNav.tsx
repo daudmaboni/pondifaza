@@ -16,7 +16,7 @@ export function DesktopNav({ user }: { user: { firstName: string; vip: boolean }
   const t = useT();
   return (
     <header className="sticky top-0 z-30 hidden bg-forest lg:block">
-      <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-8 px-8">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-8 px-5">
         <Link href="/" aria-label="PondiFaza"><Logo className="text-[24px]" /></Link>
         <nav aria-label={t.nav.aria} className="flex items-center gap-1">
           {NAV_ITEMS.map(({ href, label, Icon, match }) => {

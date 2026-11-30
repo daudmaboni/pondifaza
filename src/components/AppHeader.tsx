@@ -30,7 +30,7 @@ export function AppHeader({ children, sticky = true, langSwitch = true }: { chil
         hidden ? "-translate-y-full lg:translate-y-0" : ""
       }`}
     >
-      <div className="mx-auto max-w-md px-4 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-8 lg:pt-10 lg:pb-9">
+      <div className="mx-auto max-w-md px-3 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-6xl lg:px-5 lg:pt-10 lg:pb-9">
         {langSwitch ? (
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">{children}</div>
