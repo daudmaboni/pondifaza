@@ -70,7 +70,7 @@ export async function TabHeader({
             {eyebrow && <p className="mb-0.5 text-[13px] text-on-field-2 lg:mb-1">{eyebrow}</p>}
             <h1 className="font-display text-[34px] leading-[1.05] font-medium tracking-[-0.02em] lg:text-[44px] lg:leading-none">{title}</h1>
           </div>
-          {aside && <div className="flex-none pb-0.5 lg:pb-1">{aside}</div>}
+          {aside && <div className="-my-1 flex-none self-center lg:my-0">{aside}</div>}
         </div>
         {children && <div className="mt-4 lg:mt-0 lg:w-[400px] lg:flex-none">{children}</div>}
       </div>

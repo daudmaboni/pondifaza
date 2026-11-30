@@ -49,12 +49,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <LiveProvider date={date} kickoffs={matches.filter((m) => m.pending).map((m) => m.kickoffAt)}>
-      <TabHeader eyebrow={t.home.slipsFor} title={<span className="capitalize">{dayLabel(date, lang)}</span>}>
-        <nav className="glass-track relative flex rounded-full p-1" aria-label={t.home.daysAria}>
-          {/* Liquid-glass lens that slides to the chosen day. */}
+      <TabHeader title={<span className="capitalize">{dayLabel(date, lang)}</span>} />
+
+      {/* Day switcher sits just under the bar, so the bar is the same height on every tab. */}
+      <div className="mx-auto max-w-md px-3 pt-4 lg:max-w-6xl lg:px-5 lg:pt-6">
+        <nav className="card relative flex !rounded-full p-1 lg:w-[400px]" aria-label={t.home.daysAria}>
+          {/* Green pill that slides to the chosen day. */}
           <span
             aria-hidden
-            className="glass-lens absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+            className="absolute bg-accent shadow-[0_4px_12px_-4px_rgba(13,24,19,0.35)] top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(${DAYS.findIndex((x) => x.key === day.key) * 100}%)` }}
           />
           {DAYS.map((x) => {
@@ -66,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 scroll={false}
                 aria-current={on ? "page" : undefined}
                 className={`press relative flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors duration-300 ${
-                  on ? "text-ink" : "text-on-field-2 hover:text-white"
+                  on ? "text-white" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 {t.home.days[x.key]}
@@ -74,9 +77,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             );
           })}
         </nav>
-      </TabHeader>
+      </div>
 
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-8">
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-5">
         <div className="flex flex-col gap-4">
 
         {day.key === "leo" && (
