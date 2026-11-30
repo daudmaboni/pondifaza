@@ -106,3 +106,12 @@ export type Fixture = {
   homeGoals: number | null; // 90-minute score
   awayGoals: number | null;
 };
+
+/** Live state of one fixture, for the score shown on an open slip. */
+export type LiveScore = {
+  id: number;
+  status: string; // NS, 1H, HT, 2H, ET, P, FT, AET, PEN, PST…
+  elapsed: number | null; // match minute
+  home: number | null; // current score (90-minute score once FT)
+  away: number | null;
+};

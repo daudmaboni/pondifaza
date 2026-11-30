@@ -12,6 +12,7 @@ import { dict } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
 import { NextKickoff } from "@/components/KickoffClock";
 import { Logo } from "@/components/Logo";
+import { LiveProvider } from "@/components/LiveScores";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +39,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     store.listSlips({ tier: "free", from: addDays(today, -30), to: addDays(today, -1) }),
   ]);
 
+  // Admins see the VIP slip they posted, even without a subscription.
+  const vipEntitled = Boolean(vipEnd) || Boolean(user?.isAdmin);
+  // One entry per match: the same fixture on both slips is still one live game.
+  const byFixture = new Map<number, { kickoffAt: string; pending: boolean }>();
+  for (const p of [...(free?.picks ?? []), ...(vip?.picks ?? [])]) {
+    const prev = byFixture.get(p.fixtureId);
+    byFixture.set(p.fixtureId, { kickoffAt: p.kickoffAt, pending: (prev?.pending ?? false) || p.state === "pending" });
+  }
+  const matches = [...byFixture.values()];
+
   return (
-    <>
+    <LiveProvider date={date} kickoffs={matches.filter((m) => m.pending).map((m) => m.kickoffAt)}>
       <AppHeader langSwitch={false}>
         <div className="flex items-center justify-between gap-2 lg:hidden">
           <h1 className="mr-auto"><Logo className="text-[clamp(21px,6.6vw,25px)]" /></h1>
@@ -80,7 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         {day.key === "leo" && (
           <NextKickoff
-            kickoffs={[...(free?.picks ?? []), ...(vip?.picks ?? [])].filter((p) => p.state === "pending").map((p) => p.kickoffAt)}
+            kickoffs={matches.filter((m) => m.pending).map((m) => m.kickoffAt)}
           />
         )}
 
@@ -93,7 +104,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         <div className="flex flex-col gap-4 lg:pt-9">
 
-        {vip ? <VipCard view={vipView(vip, Boolean(vipEnd))} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
+        {vip ? <VipCard view={vipView(vip, vipEntitled)} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 
         {day.key === "leo" && <RecordStrip r={record(last30)} />}
         </div>
@@ -103,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <Link href="/jinsi" className="tap font-semibold text-ink underline underline-offset-2">{t.home.howLink}</Link>
         </p>
       </main>
-    </>
+    </LiveProvider>
   );
 }
 

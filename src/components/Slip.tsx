@@ -5,7 +5,8 @@ import type { Lang } from "@/lib/i18n";
 import { dict } from "@/lib/i18n";
 import { useLang, useT } from "./LangProvider";
 import { odds, selectionLabel, timeHM } from "@/lib/format";
-import { totalOdds } from "@/lib/settle";
+import { settleSelection, totalOdds } from "@/lib/settle";
+import { isFinished, isInPlay, useLive } from "./LiveScores";
 import { CopyButton } from "./CopyButton";
 import { ResultBadge } from "./ResultBadge";
 import { KickoffChip } from "./KickoffClock";
@@ -32,7 +33,16 @@ export function slipText(slip: Slip, lang: Lang = "sw") {
 
 function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
   const lang = useLang();
+  const t = useT();
+  const live = useLive(p.id);
   const done = showResult && p.state !== "pending";
+  // While the match is on (or just finished but not settled yet), show the
+  // live score and whether the pick would land if it ended now.
+  const running = p.state === "pending" && (isInPlay(live) || isFinished(live)) && live!.home != null && live!.away != null;
+  const provisional = running ? settleSelection(p.selection, live!.home!, live!.away!) : null;
+  const homeGoals = running ? live!.home : showResult ? p.homeGoals : null;
+  const awayGoals = running ? live!.away : showResult ? p.awayGoals : null;
+  const tint = done ? p.state : provisional;
   return (
     <li className="flex flex-col gap-2.5 border-t border-line px-5 py-4 first:border-t-0">
       <div className="flex justify-between gap-3 text-[12px] text-muted">
@@ -45,15 +55,15 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
             <div key={i} className="flex items-center gap-2.5 text-[15px] font-medium text-ink">
               <TeamBadge name={team} />
               <span className="min-w-0 flex-1 truncate leading-tight">{team}</span>
-              {showResult && p.homeGoals != null && (
-                <span className="font-display text-[17px] font-semibold tabular-nums text-ink-2">{i === 0 ? p.homeGoals : p.awayGoals}</span>
+              {homeGoals != null && (
+                <span className={`font-display text-[17px] font-semibold tabular-nums ${running ? "text-ink" : "text-ink-2"}`}>{i === 0 ? homeGoals : awayGoals}</span>
               )}
             </div>
           ))}
         </div>
         <div
           className={`flex w-[clamp(98px,30vw,116px)] flex-none flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-center ${
-            done && p.state === "won" ? "border-won/30 bg-won-soft" : done && p.state === "lost" ? "border-lost/30 bg-lost-soft" : "border-line bg-chalk"
+            tint === "won" ? "border-won/30 bg-won-soft" : tint === "lost" ? "border-lost/30 bg-lost-soft" : "border-line bg-chalk"
           }`}
         >
           <span className="text-[11.5px] leading-tight text-ink-2">{selectionLabel(p.selection, p.home, p.away, lang)}</span>
@@ -61,6 +71,11 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
             <span className="font-display text-[24px] leading-none font-medium tabular-nums">{odds(p.odds)}</span>
             {done && <ResultBadge state={p.state} small />}
           </span>
+          {provisional && provisional !== "void" && (
+            <span className={`text-[10.5px] leading-tight font-semibold ${provisional === "won" ? "text-won" : "text-lost"}`}>
+              {isFinished(live) ? t.slip.finalPending : provisional === "won" ? t.slip.onTrack : t.slip.offTrack}
+            </span>
+          )}
         </div>
       </div>
     </li>

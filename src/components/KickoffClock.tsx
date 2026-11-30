@@ -4,6 +4,7 @@ import type { Pick } from "@/lib/types";
 import { timeHM } from "@/lib/format";
 import { useT } from "./LangProvider";
 import { LIVE_WINDOW_MS, countdown, useNow } from "./useNow";
+import { isFinished, isInPlay, useLive } from "./LiveScores";
 
 /**
  * Match-clock chip for one pick: kickoff time, then a countdown in the last
@@ -12,8 +13,23 @@ import { LIVE_WINDOW_MS, countdown, useNow } from "./useNow";
 export function KickoffChip({ p }: { p: Pick }) {
   const now = useNow();
   const t = useT();
+  const live = useLive(p.id);
   const ko = new Date(p.kickoffAt).getTime();
   const hm = timeHM(p.kickoffAt);
+
+  // Real match state from the live feed wins over the kickoff-time guess.
+  if (p.state === "pending" && isInPlay(live)) {
+    const label = live!.status === "HT" ? t.slip.ht : live!.elapsed != null ? `${live!.elapsed}'` : t.slip.live;
+    return (
+      <span className="flex flex-none items-center gap-1 rounded-full bg-lost px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+        <span className="live-dot size-1.5 rounded-full bg-white" aria-hidden />
+        {label}
+      </span>
+    );
+  }
+  if (p.state === "pending" && isFinished(live)) {
+    return <span className="flex-none rounded-full bg-chalk px-2 py-0.5 text-[11px] font-semibold text-ink-2">{t.slip.ft}</span>;
+  }
 
   if (now == null) return <span className="flex-none font-medium tabular-nums text-ink-2">{hm}</span>;
 

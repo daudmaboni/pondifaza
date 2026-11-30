@@ -93,6 +93,10 @@ const sw = {
     textTotal: "Odds jumla",
     live: "LIVE",
     ft: "FT",
+    ht: "HT",
+    onTrack: "Inaingia kwa sasa",
+    offTrack: "Haiingii kwa sasa",
+    finalPending: "Imeisha · inahakikiwa",
   },
   result: { won: "✓ Imeshinda", lost: "✕ Imeliwa", void: "Void", pending: "Inasubiri" },
   pick: {
@@ -379,6 +383,10 @@ const en: Dict = {
     textTotal: "Total odds",
     live: "LIVE",
     ft: "FT",
+    ht: "HT",
+    onTrack: "Landing right now",
+    offTrack: "Not landing right now",
+    finalPending: "Full time · confirming",
   },
   result: { won: "✓ Won", lost: "✕ Lost", void: "Void", pending: "Pending" },
   pick: {

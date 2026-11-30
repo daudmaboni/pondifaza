@@ -1,5 +1,5 @@
 import "server-only";
-import type { Fixture } from "./types";
+import type { Fixture, LiveScore } from "./types";
 import { TIMEZONE } from "./config";
 
 /**
@@ -15,9 +15,10 @@ const BASE = "https://v3.football.api-sports.io";
 const KEY = process.env.API_FOOTBALL_KEY;
 
 type ApiFixture = {
-  fixture: { id: number; date: string; status: { short: string } };
+  fixture: { id: number; date: string; status: { short: string; elapsed: number | null } };
   league: { name: string; country: string };
   teams: { home: { name: string }; away: { name: string } };
+  goals: { home: number | null; away: number | null }; // live/current score
   score: { fulltime: { home: number | null; away: number | null } };
 };
 
@@ -71,6 +72,48 @@ export async function fixturesByIds(ids: number[]): Promise<Fixture[]> {
 }
 
 export const usingSampleFootballData = !KEY;
+
+export type { LiveScore };
+
+const liveCache = (g as unknown as { __pfLive?: Map<number, { at: number; data: LiveScore }> }).__pfLive ??= new Map();
+const LIVE_TTL = 45_000;
+
+/**
+ * Current score + minute for the given fixtures. Cached 45 s per fixture, so
+ * however many people have the slip open, the API sees ~1 call per minute.
+ */
+export async function liveByIds(ids: number[]): Promise<LiveScore[]> {
+  const now = Date.now();
+  const fresh = ids.flatMap((id) => {
+    const hit = liveCache.get(id);
+    return hit && now - hit.at < LIVE_TTL ? [hit.data] : [];
+  });
+  const missing = ids.filter((id) => !fresh.some((f) => f.id === id));
+  if (!missing.length) return fresh;
+
+  let fetched: LiveScore[];
+  if (KEY) {
+    fetched = [];
+    for (let i = 0; i < missing.length; i += 20) {
+      const rows = await call({ ids: missing.slice(i, i + 20).join("-") });
+      for (const f of rows) {
+        const finished = ["FT", "AET", "PEN"].includes(f.fixture.status.short);
+        fetched.push({
+          id: f.fixture.id,
+          status: f.fixture.status.short,
+          elapsed: f.fixture.status.elapsed,
+          // After extra time `goals` includes ET goals; bets settle on 90 minutes.
+          home: finished && f.score.fulltime.home != null ? f.score.fulltime.home : f.goals.home,
+          away: finished && f.score.fulltime.away != null ? f.score.fulltime.away : f.goals.away,
+        });
+      }
+    }
+  } else {
+    fetched = missing.map((id) => ({ id, status: "2H", elapsed: 63, home: id % 3, away: id % 2 }));
+  }
+  for (const f of fetched) liveCache.set(f.id, { at: now, data: f });
+  return [...fresh, ...fetched];
+}
 
 // ---------------------------------------------------------------------------
 // Sample data for demo mode
