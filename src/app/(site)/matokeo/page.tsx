@@ -76,7 +76,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
+      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5 lg:grid lg:max-w-6xl lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8 lg:pt-6">
+        <div className="flex flex-col gap-3 lg:sticky lg:top-24">
         {r.total > 0 && <section className="grid grid-cols-4 gap-1.5">
           {[
             { label: t.results.stats.slips, v: r.total, cls: "" },
@@ -122,7 +123,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             })}
           </div>
         </section>
+        </div>
 
+        <div className="flex flex-col gap-3">
         <h2 className="mt-1 px-0.5 font-display text-[22px] font-extrabold text-white">{t.results.past}</h2>
         {slips.length === 0 && (
           <div className="ticket-ghost flex flex-col gap-2 px-5 py-5 text-[15px] leading-snug text-on-field-2">
@@ -169,6 +172,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           {t.results.footer}{" "}
           <Link href="/jinsi" className="tap font-bold text-on-field underline underline-offset-2">{t.results.howLink}</Link>
         </p>
+        </div>
       </main>
     </>
   );

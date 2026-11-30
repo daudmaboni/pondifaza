@@ -55,7 +55,7 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
       </fieldset>
       <Link
         href={`/lipa?plan=${plan}`}
-        className="press sticky bottom-24 flex h-[54px] items-center justify-center rounded-2xl bg-accent text-base font-extrabold text-vip shadow-[0_2px_0_var(--color-accent-deep)]"
+        className="press sticky bottom-24 lg:bottom-6 flex h-[54px] items-center justify-center rounded-2xl bg-accent text-base font-extrabold text-vip shadow-[0_2px_0_var(--color-accent-deep)]"
       >
         {t.vip.continue(`TSh ${current.priceTzs.toLocaleString("en-US")}`)}
       </Link>

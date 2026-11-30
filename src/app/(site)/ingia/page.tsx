@@ -24,7 +24,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <h1 className="font-display text-2xl font-extrabold">{t.login.title}</h1>
         </div>
       </AppHeader>
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pt-5">
+      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-4 px-4 pt-5">
         <p className="text-sm text-ink-2">{t.login.intro}</p>
         <LoginForm next={next} />
         <p className="text-center text-[13px] text-muted">

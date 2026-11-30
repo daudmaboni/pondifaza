@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   return (
     <>
       <AppHeader langSwitch={false}>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 lg:hidden">
           <h1 className="mr-auto font-display text-[clamp(22px,7.5vw,28px)] font-extrabold tracking-wide whitespace-nowrap">
             PONDI<span className="text-accent">FAZA</span>
           </h1>
@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           )}
         </div>
-        <nav className="mt-3 mb-3.5 flex rounded-2xl bg-white/10 p-1" aria-label={t.home.daysAria}>
+        <nav className="mt-3 mb-3.5 flex rounded-2xl bg-white/10 p-1 lg:mt-0 lg:mb-0 lg:max-w-md" aria-label={t.home.daysAria}>
           {DAYS.map((x) => {
             const on = x.key === day.key;
             return (
@@ -75,7 +75,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </nav>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4">
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-8 lg:pt-6">
+        <div className="flex flex-col gap-4">
         <p className="px-1 text-sm font-semibold text-on-field-2">{dayLabel(date, lang)}</p>
 
         {day.key === "leo" && (
@@ -89,12 +90,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         ) : (
           <Empty dayKey={day.key} t={t} />
         )}
+        </div>
+
+        <div className="flex flex-col gap-4 lg:pt-9">
 
         {vip ? <VipCard view={vipView(vip, Boolean(vipEnd))} /> : day.key !== "jana" && <VipPromo isVip={Boolean(vipEnd)} />}
 
         {day.key === "leo" && <RecordStrip r={record(last30)} />}
+        </div>
 
-        <p className="px-2 pb-2 text-center text-xs leading-relaxed text-on-field-2">
+        <p className="px-2 pb-2 text-center text-xs leading-relaxed text-on-field-2 lg:col-span-2">
           {t.home.disclaimer}{" "}
           <Link href="/jinsi" className="tap font-bold text-on-field underline underline-offset-2">{t.home.howLink}</Link>
         </p>

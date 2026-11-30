@@ -32,7 +32,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
         </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-3.5 px-3.5 pt-4">
+      <main className="mx-auto flex max-w-md lg:max-w-xl lg:pt-8 flex-col gap-3.5 px-3.5 pt-4">
         <div className="flex items-center justify-between rounded-[14px] border border-gold-foil/40 bg-vip-ink px-3.5 py-3 text-white">
           <span className="flex items-center gap-2">
             <span className="rounded-md bg-gradient-to-b from-[#FFE27A] to-gold px-2 py-1 text-[11px] font-extrabold text-vip">VIP</span>

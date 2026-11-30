@@ -40,7 +40,8 @@ export default async function VipPage() {
         </div>
       </AppHeader>
 
-      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5">
+      <main className="mx-auto flex max-w-md flex-col gap-3 px-3 pt-3.5 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-8 lg:pt-6">
+        <div className="flex flex-col gap-3">
         {vipEnd && (
           <p className="rounded-2xl bg-won-soft px-4 py-3 text-sm font-semibold text-won">
             {t.vip.active(longDate(vipEnd, lang))}
@@ -79,7 +80,9 @@ export default async function VipPage() {
             {t.vip.seeAll}
           </Link>
         </section>
+        </div>
 
+        <div className="flex flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <PlanPicker
           plans={[
             { ...PLANS.wiki, ...t.plans.wiki, perDay: t.vip.perDay(fmt(Math.round(PLANS.wiki.priceTzs / 7))) },
@@ -91,6 +94,9 @@ export default async function VipPage() {
             },
           ]}
         />
+        </div>
+
+        <div className="flex flex-col gap-3">
 
         <section className="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
           {t.vip.benefits.map((b) => (
@@ -106,6 +112,7 @@ export default async function VipPage() {
             <span key={m} className="rounded-full bg-card px-2.5 py-1.5 text-[11px] font-bold text-ink-2">{m}</span>
           ))}
         </p>
+        </div>
       </main>
     </>
   );
