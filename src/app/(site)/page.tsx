@@ -10,6 +10,7 @@ import { record, vipView } from "@/lib/views";
 import { getLang } from "@/lib/lang";
 import { dict } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
+import { NextKickoff } from "@/components/KickoffClock";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <main className="mx-auto flex max-w-md flex-col gap-4 px-3 pt-4">
         <p className="px-1 text-sm font-semibold text-on-field-2">{dayLabel(date, lang)}</p>
+
+        {day.key === "leo" && (
+          <NextKickoff
+            kickoffs={[...(free?.picks ?? []), ...(vip?.picks ?? [])].filter((p) => p.state === "pending").map((p) => p.kickoffAt)}
+          />
+        )}
 
         {free ? (
           <SlipCard slip={free} label={t.home.slipTitle[day.key]} />

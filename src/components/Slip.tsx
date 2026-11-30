@@ -8,6 +8,7 @@ import { odds, selectionLabel, timeHM } from "@/lib/format";
 import { totalOdds } from "@/lib/settle";
 import { CopyButton } from "./CopyButton";
 import { ResultBadge } from "./ResultBadge";
+import { KickoffChip } from "./KickoffClock";
 
 const PALETTE = ["#C8102E", "#034694", "#6CABDD", "#1B458F", "#FDB913", "#00A650", "#7A263A", "#EF0107", "#132257", "#DA291C"];
 
@@ -42,7 +43,7 @@ function PickRow({ p, showResult }: { p: Pick; showResult: boolean }) {
     <li className="flex flex-col gap-2 border-b border-chalk px-4 py-3.5 last:border-b-0">
       <div className="flex justify-between gap-3 text-xs font-semibold text-muted">
         <span className="truncate">{p.league}</span>
-        <span className="flex-none font-bold text-ink-2">{timeHM(p.kickoffAt)}</span>
+        <KickoffChip p={p} />
       </div>
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">

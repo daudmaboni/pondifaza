@@ -12,6 +12,15 @@ import type { Record30 } from "@/lib/views";
 export function RecordStrip({ r, title }: { r: Record30; title?: string }) {
   const t = useT();
   title ??= t.record.title;
+  const decided = r.won + r.lost;
+  const rate = decided ? Math.round((r.won / decided) * 100) : 0;
+  // Current winning run, newest first; voids don't break it.
+  let streak = 0;
+  for (const d of [...r.days].reverse()) {
+    if (d.status === "void") continue;
+    if (d.status !== "won") break;
+    streak++;
+  }
   const slots = Array.from({ length: 30 }, (_, i) => r.days[r.days.length - 30 + i]);
   return (
     <section className="flex flex-col gap-3 px-1 py-2" aria-label={title}>
@@ -35,11 +44,24 @@ export function RecordStrip({ r, title }: { r: Record30; title?: string }) {
           <strong className="text-on-field">{t.record.emptyTitle}.</strong> {t.record.emptyBody}
         </p>
       ) : (
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-          <Stat n={r.won} label={t.record.won} cls="text-[#3ddc84]" />
-          <Stat n={r.lost} label={t.record.lost} cls="text-[#ff8a5c]" />
-          <Stat n={r.void} label={t.record.void} cls="text-on-field-2" />
-        </div>
+        <>
+          <div className="scoreboard flex items-center gap-4 rounded-2xl px-4 py-3">
+            <div>
+              <div className="font-display text-[44px] leading-none font-extrabold text-accent">{rate}%</div>
+              <div className="text-xs font-semibold text-on-field-2">{t.record.winRate}</div>
+            </div>
+            {streak >= 2 && (
+              <span className="ml-auto rounded-lg bg-won/20 px-2.5 py-1.5 text-sm font-extrabold text-[#3ddc84]">
+                🔥 {t.record.streak(streak)}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <Stat n={r.won} label={t.record.won} cls="text-[#3ddc84]" />
+            <Stat n={r.lost} label={t.record.lost} cls="text-[#ff8a5c]" />
+            <Stat n={r.void} label={t.record.void} cls="text-on-field-2" />
+          </div>
+        </>
       )}
     </section>
   );

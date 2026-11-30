@@ -34,14 +34,14 @@
   --color-danger: #c92a2a;
 
   /* Matchday look: the customer pages sit on the pitch, slips are paper tickets. */
-  --color-field: #0a3a22;
-  --color-field-2: #0c4228;
-  --color-field-deep: #062716;
+  --color-field: #07140d;
+  --color-field-2: #091910;
+  --color-field-deep: #030a06;
   --color-on-field: #e4efe8;
   --color-on-field-2: #9fc2ad;
   --color-chalk: #f1f4f1;
   --color-gold-foil: #e8bd4f;
-  --color-vip-ink: #04190d;
+  --color-vip-ink: #11281b;
 
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", sans-serif;
@@ -61,15 +61,19 @@ body {
 }
 
 /*
- * Customer pages: mown-pitch stripes behind everything.
+ * Customer pages: a night match. Near-black pitch with faint mown stripes,
+ * lit from the top by a green floodlight glow (high-stakes, not cartoon grass).
  */
 .field {
   background-color: var(--color-field);
-  background-image: repeating-linear-gradient(
-    180deg,
-    var(--color-field) 0 72px,
-    var(--color-field-2) 72px 144px
-  );
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgba(18, 161, 80, 0.28), transparent 60%),
+    repeating-linear-gradient(
+      180deg,
+      var(--color-field) 0 72px,
+      var(--color-field-2) 72px 144px
+    );
+  background-attachment: fixed, scroll;
   /* On the pitch, "ink" means light text; paper surfaces switch it back below. */
   --color-ink: #f2f7f3;
   --color-ink-2: #cfe1d6;
@@ -192,4 +196,20 @@ body {
   background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.06) 100%);
   background-size: 200% 100%;
   border-radius: 18px;
+}
+
+/* Scoreboard panel: dark glass with a thin green edge, for live numbers. */
+.scoreboard {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(61, 220, 132, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* LIVE indicator: a slow pulse, so it reads as "now" without nagging. */
+.live-dot {
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
 }

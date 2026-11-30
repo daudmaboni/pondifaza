@@ -66,6 +66,8 @@ const sw = {
     vipPromoCta: "Ona VIP",
     vipWaiting: "VIP yako inatumika. Mkeka wa VIP wa leo utaonekana hapa ukiwekwa.",
     allResults: "Matokeo yote",
+    nextKickoff: "Mechi inayofuata inaanza baada ya",
+    liveNow: (n: number) => `Mechi ${n} zinachezwa sasa`,
   },
   record: {
     title: "Rekodi ya siku 30",
@@ -75,6 +77,8 @@ const sw = {
     won: "zimeshinda",
     lost: "zimeliwa",
     void: "void",
+    winRate: "kiwango cha ushindi",
+    streak: (n: number) => `Imeshinda ${n} mfululizo`,
   },
   slip: {
     free: "Bure",
@@ -87,6 +91,8 @@ const sw = {
     copyFailed: "Imeshindikana",
     textHeader: (date: string) => `PondiFaza · Mkeka wa ${date}`,
     textTotal: "Odds jumla",
+    live: "LIVE",
+    ft: "FT",
   },
   result: { won: "✓ Imeshinda", lost: "✕ Imeliwa", void: "Void", pending: "Inasubiri" },
   pick: {
@@ -346,6 +352,8 @@ const en: Dict = {
     vipPromoCta: "See VIP",
     vipWaiting: "Your VIP is active. Today's VIP slip will show here once it's posted.",
     allResults: "All results",
+    nextKickoff: "Next kickoff in",
+    liveNow: (n) => `${n} ${n === 1 ? "match" : "matches"} live now`,
   },
   record: {
     title: "Last 30 days",
@@ -355,6 +363,8 @@ const en: Dict = {
     won: "won",
     lost: "lost",
     void: "void",
+    winRate: "win rate",
+    streak: (n) => `${n} wins in a row`,
   },
   slip: {
     free: "Free",
@@ -367,6 +377,8 @@ const en: Dict = {
     copyFailed: "Couldn't copy",
     textHeader: (date) => `PondiFaza · Slip for ${date}`,
     textTotal: "Total odds",
+    live: "LIVE",
+    ft: "FT",
   },
   result: { won: "✓ Won", lost: "✕ Lost", void: "Void", pending: "Pending" },
   pick: {
