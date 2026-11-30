@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+/**
+ * Each section has its own colour so they feel different at a glance:
+ * a dot on every tab, and the current tab fills with a soft tint of it.
+ */
 const TABS = [
-  { href: "/admin", label: "Dashibodi" },
-  { href: "/admin/mkeka", label: "Post mkeka" },
-  { href: "/admin/malipo", label: "Malipo" },
-  { href: "/admin/matokeo", label: "Matokeo" },
-  { href: "/admin/wateja", label: "Wateja" },
+  { href: "/admin", label: "Dashibodi", c: "#111318", soft: "#eef0f3" },
+  { href: "/admin/mkeka", label: "Post mkeka", c: "#16a34a", soft: "#e5f6eb" },
+  { href: "/admin/malipo", label: "Malipo", c: "#c98a00", soft: "#fff3c4" },
+  { href: "/admin/matokeo", label: "Matokeo", c: "#e8590c", soft: "#fdede3" },
+  { href: "/admin/wateja", label: "Wateja", c: "#7c3aed", soft: "#f1eafe" },
 ];
 
-/** Pill track like the customer DesktopNav: the current tab sits in a white lens. */
 export function AdminTabs() {
   const path = usePathname();
   return (
@@ -24,10 +27,12 @@ export function AdminTabs() {
               key={t.href}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`press flex h-10 flex-none items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
-                on ? "glass-lens text-ink" : "text-muted hover:bg-white/60 hover:text-ink"
+              style={on ? { background: t.soft, color: t.c, boxShadow: `inset 0 0 0 1.5px ${t.c}, 0 4px 10px -6px ${t.c}` } : undefined}
+              className={`press flex h-10 flex-none items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
+                on ? "" : "text-muted hover:bg-white/60 hover:text-ink"
               }`}
             >
+              <span aria-hidden className="size-2 flex-none rounded-full" style={{ background: t.c }} />
               {t.label}
             </Link>
           );
