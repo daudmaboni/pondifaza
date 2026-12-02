@@ -6,6 +6,7 @@ import { BackIcon } from "@/components/icons";
 import { currentUser } from "@/lib/auth";
 import { SignupForm } from "./SignupForm";
 import { getT } from "@/lib/lang";
+import { SUPPORT_WHATSAPP } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).meta.signup };
@@ -30,7 +31,20 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         <p className="text-sm text-ink-2">
           {mode === "reset" ? t.signup.introReset : t.signup.intro}
         </p>
-        <SignupForm mode={mode} next={next} />
+        {mode === "reset" ? (
+          SUPPORT_WHATSAPP ? (
+            <a
+              href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(t.signup.resetWaMessage)}`}
+              className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-on-accent"
+            >
+              {t.signup.resetWaButton}
+            </a>
+          ) : (
+            <p className="card p-5 text-sm text-ink-2">{t.signup.resetNoWa}</p>
+          )
+        ) : (
+          <SignupForm next={next} />
+        )}
         {mode === "signup" && (
           <p className="text-center text-[13px] text-muted">
             {t.signup.haveAccount} <Link href={`/ingia?next=${encodeURIComponent(next)}`} className="tap font-semibold text-pitch">{t.signup.loginWithPin}</Link>

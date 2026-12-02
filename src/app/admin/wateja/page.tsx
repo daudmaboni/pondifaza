@@ -1,6 +1,7 @@
 import { getStore } from "@/lib/store";
 import { longDate } from "@/lib/format";
 import { GrantButtons } from "./GrantButtons";
+import { ResetPinButton } from "./ResetPinButton";
 import { AdminTitle, inputCls } from "../ui";
 import { getLang } from "@/lib/lang";
 import { adminDict } from "@/lib/i18n-admin";
@@ -33,7 +34,10 @@ export default async function Customers({ searchParams }: { searchParams: Promis
               <p className="text-sm text-muted">{u.phone}</p>
               <p className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${u.vipEndsAt ? "forest" : "bg-ground text-muted"}`}>{u.vipEndsAt && <span className="size-1.5 rounded-full bg-gem" aria-hidden />}{u.vipEndsAt ? a.vipUntil(longDate(u.vipEndsAt, lang)) : a.noVip}</p>
             </div>
-            <GrantButtons userId={u.id} />
+            <div className="flex flex-col items-end gap-2">
+              <GrantButtons userId={u.id} />
+              {!u.isAdmin && <ResetPinButton userId={u.id} name={u.name} phone={u.phone} />}
+            </div>
           </li>
         ))}
       </ul>

@@ -1,8 +1,9 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { hashPin, requireAdmin } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { runSettlement } from "@/lib/engine";
 import { PLANS } from "@/lib/config";
@@ -152,4 +153,19 @@ export async function grantVip(userId: string, days: number): Promise<PublishRes
   const sub = await store.grantVip(userId, admin.id, days);
   await store.audit({ actorId: admin.id, action: "vip.granted", entity: "user", entityId: userId, after: { days, endsAt: sub.endsAt } });
   return { ok: true };
+}
+
+/**
+ * "Forgot PIN" without SMS: the customer asks on WhatsApp, the admin sets a
+ * random temporary PIN here and sends it back. Logged in the audit trail.
+ */
+export async function resetUserPin(userId: string): Promise<{ ok: true; pin: string } | { ok: false; error: string }> {
+  const admin = await requireAdmin();
+  const store = getStore();
+  let pin = "";
+  do pin = String(randomInt(0, 10000)).padStart(4, "0");
+  while (/^(\d)\1{3}$/.test(pin) || ["1234", "4321", "0000"].includes(pin));
+  await store.updateUser(userId, { pinHash: await hashPin(pin), failedPins: 0, lockedUntil: null });
+  await store.audit({ actorId: admin.id, action: "user.pin_reset_by_admin", entity: "user", entityId: userId });
+  return { ok: true, pin };
 }

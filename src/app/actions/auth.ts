@@ -1,22 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { checkOtp, comparePin, endSession, hashPin, sendOtp, startSession } from "@/lib/auth";
+import { comparePin, endSession, hashPin, startSession } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { normalizePhone } from "@/lib/format";
 import { ADMIN_PHONES, PIN_LOCK_MINUTES, PIN_MAX_ATTEMPTS } from "@/lib/config";
 import { getT } from "@/lib/lang";
 
-/**
- * Form state is returned per field so each error sits under the exact field
- * that needs fixing (Glide: point at the fix, never a generic error on top).
- */
-export type AuthState = {
-  step: "details" | "code";
-  phone?: string;
-  name?: string;
-  demoCode?: string;
-  errors?: Partial<Record<"name" | "phone" | "code" | "pin" | "form", string>>;
+/** Form state is returned per field so each error sits under the exact field that needs fixing. */
+export type SignupState = {
+  errors?: Partial<Record<"name" | "phone" | "pin" | "pin2" | "form", string>>;
 };
 
 const safeNext = (n: FormDataEntryValue | null) => {
@@ -24,52 +17,32 @@ const safeNext = (n: FormDataEntryValue | null) => {
   return v.startsWith("/") && !v.startsWith("//") ? v : "/";
 };
 
-/** Step 1 of sign-up / PIN reset: check the details and send an SMS code. */
-export async function requestCode(_: AuthState, fd: FormData): Promise<AuthState> {
+const weakPin = (pin: string) => /^(\d)\1{3}$/.test(pin) || ["1234", "4321", "0000"].includes(pin);
+
+/**
+ * One-step sign-up: name + WhatsApp number + PIN, logged in straight away.
+ * No SMS code: the number is checked by a person later (VIP payments go through WhatsApp).
+ */
+export async function signup(_: SignupState, fd: FormData): Promise<SignupState> {
   const t = await getT();
-  const mode = fd.get("mode") === "reset" ? "reset" : "signup";
   const name = String(fd.get("name") ?? "").trim();
   const phone = normalizePhone(String(fd.get("phone") ?? ""));
-  const errors: AuthState["errors"] = {};
-  if (mode === "signup" && (name.length < 2 || name.length > 40)) errors.name = t.errors.name;
-  if (!phone) errors.phone = t.errors.phone;
-  if (Object.keys(errors).length) return { step: "details", name, errors };
-
-  const existing = await getStore().getUserByPhone(phone!);
-  if (mode === "signup" && existing) {
-    return { step: "details", name, errors: { phone: t.errors.phoneTaken } };
-  }
-  if (mode === "reset" && !existing) {
-    return { step: "details", errors: { phone: t.errors.noAccount } };
-  }
-
-  const sent = await sendOtp(phone!);
-  if (!sent.ok) return { step: "details", name, errors: { form: sent.error } };
-  return { step: "code", phone: phone!, name, demoCode: sent.demoCode };
-}
-
-/** Step 2: check the SMS code, save the PIN, and log in. */
-export async function verifyCode(_prev: AuthState, fd: FormData): Promise<AuthState> {
-  const t = await getT();
-  const phone = normalizePhone(String(fd.get("phone") ?? ""));
-  const name = String(fd.get("name") ?? "").trim().slice(0, 40);
-  if (!phone) return { step: "code", errors: { code: t.errors.restart } };
-  const code = String(fd.get("code") ?? "").replace(/\D/g, "");
   const pin = String(fd.get("pin") ?? "");
-  const errors: AuthState["errors"] = {};
-  if (code.length !== 6) errors.code = t.errors.code6;
+  const pin2 = String(fd.get("pin2") ?? "");
+  const errors: SignupState["errors"] = {};
+  if (name.length < 2 || name.length > 40) errors.name = t.errors.name;
+  if (!phone) errors.phone = t.errors.phone;
   if (!/^\d{4}$/.test(pin)) errors.pin = t.errors.pin4;
-  else if (/^(\d)\1{3}$/.test(pin) || ["1234", "4321", "0000"].includes(pin)) errors.pin = t.errors.weakPin;
-  if (Object.keys(errors).length) return { step: "code", errors };
-
-  const ok = await checkOtp(phone, code);
-  if (!ok.ok) return { step: "code", errors: { code: ok.error } };
+  else if (weakPin(pin)) errors.pin = t.errors.weakPin;
+  else if (pin !== pin2) errors.pin2 = t.errors.pinMismatch;
+  if (Object.keys(errors).length) return { errors };
 
   const store = getStore();
-  let user = await store.getUserByPhone(phone);
-  if (!user) user = await store.createUser({ name: name.length >= 2 ? name : "Mteja", phone, isAdmin: ADMIN_PHONES.includes(phone) });
+  if (await store.getUserByPhone(phone!)) return { errors: { phone: t.errors.phoneTaken } };
+
+  const user = await store.createUser({ name, phone: phone!, isAdmin: ADMIN_PHONES.includes(phone!) });
   await store.updateUser(user.id, { pinHash: await hashPin(pin), failedPins: 0, lockedUntil: null });
-  await store.audit({ actorId: user.id, action: name ? "user.signup" : "user.pin_reset", entity: "user", entityId: user.id });
+  await store.audit({ actorId: user.id, action: "user.signup", entity: "user", entityId: user.id });
   await startSession(user.id);
   redirect(safeNext(fd.get("next")));
 }

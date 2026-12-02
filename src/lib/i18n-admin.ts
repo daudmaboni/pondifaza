@@ -167,6 +167,11 @@ const sw = {
     vipUntil: (date: string) => `VIP mpaka ${date}`,
     noVip: "Hana VIP",
     addVip: "Ongeza VIP:",
+    resetPin: "Weka PIN mpya",
+    resetPinConfirm: (name: string) => `Weka PIN mpya ya muda kwa ${name}? PIN ya zamani haitafanya kazi tena.`,
+    newPin: (pin: string) => `PIN mpya: ${pin}`,
+    sendOnWa: "Tuma kwa WhatsApp",
+    pinWaMessage: (pin: string) => `PondiFaza: PIN yako mpya ni ${pin}. Ingia kwa namba yako na PIN hii.`,
   },
 
   errors: {
@@ -342,6 +347,11 @@ const en: AdminDict = {
     vipUntil: (date: string) => `VIP until ${date}`,
     noVip: "No VIP",
     addVip: "Add VIP:",
+    resetPin: "Reset PIN",
+    resetPinConfirm: (name: string) => `Set a new temporary PIN for ${name}? Their old PIN will stop working.`,
+    newPin: (pin: string) => `New PIN: ${pin}`,
+    sendOnWa: "Send on WhatsApp",
+    pinWaMessage: (pin: string) => `PondiFaza: your new PIN is ${pin}. Log in with your number and this PIN.`,
   },
 
   errors: {
