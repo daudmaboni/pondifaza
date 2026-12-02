@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AppHeader } from "@/components/AppHeader";
 import { BackIcon } from "@/components/icons";
 import { requireUser } from "@/lib/auth";
-import { PLANS, SUPPORT_WHATSAPP, isPlanId } from "@/lib/config";
+import { PLANS, isPlanId } from "@/lib/config";
 import { activePayMethods } from "@/lib/payMethods";
 import { tzs } from "@/lib/format";
 import { PayForm } from "./PayForm";
@@ -43,16 +43,7 @@ export default async function Pay({ searchParams }: { searchParams: Promise<{ pl
         </div>
         <Link href="/vip" className="-mt-1 text-right text-xs font-semibold text-pitch">{t.pay.changePass}</Link>
 
-        {methods.length ? (
-          <PayForm plan={planId} amount={tzs(plan.priceTzs)} methods={methods} defaultPayer={user.phone.replace(/^\+255/, "0")} />
-        ) : (
-          <section className="flex flex-col items-center gap-3 card p-6 text-center">
-            <p className="text-sm text-ink-2">{t.pay.notReady}</p>
-            {SUPPORT_WHATSAPP && (
-              <a href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}`} className="text-[13px] font-semibold text-pitch">{t.payStatus.help}</a>
-            )}
-          </section>
-        )}
+        <PayForm plan={planId} amount={tzs(plan.priceTzs)} methods={methods} defaultPayer={user.phone.replace(/^\+255/, "0")} />
       </main>
     </>
   );
