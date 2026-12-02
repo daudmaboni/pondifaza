@@ -4,23 +4,22 @@ import "server-only";
  * SMS sending (signup/login codes and VIP notices).
  *
  * Provider order:
- *   1. NextSMS (nextsms.co.tz): used when NEXTSMS_USERNAME + NEXTSMS_PASSWORD are set.
- *      POST https://messaging-service.co.tz/api/sms/v1/text/single
- *      Basic auth = base64("username:password") of the NextSMS login.
+ *   1. NextSMS (nextsms.co.tz) API v2: used when NEXTSMS_API_TOKEN is set.
+ *      POST https://messaging-service.co.tz/api/sms/v2/text/single
+ *      Authorization: Bearer <token> (Customer Profile → Customization → API Keys).
  *   2. Beem Africa: kept as a fallback when only BEEM_* keys are set.
  *
  * Without any keys, messages are only logged to the server console (demo mode).
  */
 
-const NEXT_USER = process.env.NEXTSMS_USERNAME;
-const NEXT_PASS = process.env.NEXTSMS_PASSWORD;
+const NEXT_TOKEN = process.env.NEXTSMS_API_TOKEN;
 const NEXT_SENDER = process.env.NEXTSMS_SENDER_ID || "NEXTSMS";
 
 const BEEM_KEY = process.env.BEEM_API_KEY;
 const BEEM_SECRET = process.env.BEEM_SECRET_KEY;
 const BEEM_SENDER = process.env.BEEM_SENDER_ID || "INFO";
 
-const useNext = Boolean(NEXT_USER && NEXT_PASS);
+const useNext = Boolean(NEXT_TOKEN);
 const useBeem = !useNext && Boolean(BEEM_KEY && BEEM_SECRET);
 
 export const smsConfigured = useNext || useBeem;
@@ -31,12 +30,12 @@ function basic(user: string, pass: string) {
 }
 
 async function sendNext(to: string, text: string) {
-  const res = await fetch("https://messaging-service.co.tz/api/sms/v1/text/single", {
+  const res = await fetch("https://messaging-service.co.tz/api/sms/v2/text/single", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      Authorization: basic(NEXT_USER!, NEXT_PASS!),
+      Authorization: `Bearer ${NEXT_TOKEN}`,
     },
     body: JSON.stringify({
       from: NEXT_SENDER,
