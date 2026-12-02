@@ -50,7 +50,7 @@ npm run build
 | Login | SMS code once, then 4-digit PIN, 90-day session | Simple for non-technical users; the code proves the number, the PIN only unlocks a known phone and locks after 5 wrong tries |
 | Payments | Customer picks a network, sends to our number, types the number they paid from + transaction ID; admin confirms | Works today without a payment API; each transaction ID can only be used once. WhatsApp is not the sales channel because WhatsApp's business policy restricts gambling-related messaging |
 | Live scores | API-Football | All leagues on every plan, including the NBC Premier League |
-| SMS | Beem Africa | Tanzanian provider, local sender IDs, TZS billing |
+| SMS | NextSMS (Beem as fallback) | Tanzanian provider, local sender IDs, TZS billing |
 | Install | PWA (manifest + icon) | Installable from the browser, no Play Store review for betting content |
 
 ### Where things live
