@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
@@ -47,7 +48,10 @@ export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
 
-export async function currentUser(): Promise<User | null> {
+// Wrapped in React cache(): the layout, the page and the top bar all ask
+// "who is this?" on every tap. Without the cache each one made its own trip to
+// the database (up to 6 per tap), which made every button feel slow.
+export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
@@ -56,7 +60,7 @@ export async function currentUser(): Promise<User | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireUser(next = "/"): Promise<User> {
   const u = await currentUser();
@@ -73,9 +77,9 @@ export async function requireAdmin(): Promise<User> {
 
 /** Is this user's VIP active right now? Returns the end date or null. */
 export async function vipUntil(user: User | null): Promise<string | null> {
-  if (!user) return null;
-  return getStore().vipEndsAt(user.id);
+  return user ? vipEndsAtCached(user.id) : null;
 }
+const vipEndsAtCached = cache((userId: string) => getStore().vipEndsAt(userId));
 
 // --- OTP ---------------------------------------------------------------------
 

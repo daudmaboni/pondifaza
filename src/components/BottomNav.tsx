@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { PendingHint } from "./PendingHint";
 import { BallIcon, ChartIcon, CrownIcon, UserIcon } from "./icons";
 import { useT } from "./LangProvider";
 import type { Dict } from "@/lib/i18n";
@@ -18,6 +20,7 @@ export const NAV_ITEMS = [
 export function BottomNav() {
   const path = usePathname();
   const t = useT();
+  const active = useTappedTab(path);
   return (
     <nav
       aria-label={t.nav.aria}
@@ -25,23 +28,39 @@ export function BottomNav() {
     >
       <div className="glass-light pointer-events-auto mx-auto flex max-w-md rounded-full p-1.5">
         {NAV_ITEMS.map(({ href, label, Icon, match }) => {
-          const on = match(path);
+          const on = active.is(href, match);
           return (
             <Link
               key={href}
               href={href}
               prefetch
-              aria-current={on ? "page" : undefined}
-              className={`press flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${
+              onClick={() => active.tap(href)}
+              aria-current={match(path) ? "page" : undefined}
+              className={`press relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${
                 on ? `${label === "vip" ? "forest text-white" : "bg-accent text-on-accent"} shadow-[0_6px_14px_-6px_rgba(17,19,24,0.55)]` : "text-ink-2"
               }`}
             >
               <span className="flex h-6 items-center justify-center"><Icon size={20} /></span>
               {t.nav[label]}
+              <PendingHint />
             </Link>
           );
         })}
       </div>
     </nav>
   );
+}
+
+/**
+ * The tab you tap lights up at once, before its page arrives (it used to wait
+ * for the server, so taps felt ignored). The tap only counts while we are still
+ * on the page it was made from; once the URL changes the real path takes over.
+ */
+export function useTappedTab(path: string) {
+  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
+  const pending = tapped && tapped.from === path ? tapped.href : null;
+  return {
+    tap: (href: string) => setTapped({ href, from: path }),
+    is: (href: string, match: (p: string) => boolean) => (pending ? pending === href : match(path)),
+  };
 }

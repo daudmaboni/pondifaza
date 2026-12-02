@@ -11,6 +11,7 @@ import { getLang } from "@/lib/lang";
 import { dict } from "@/lib/i18n";
 import { NextKickoff } from "@/components/KickoffClock";
 import { LiveProvider } from "@/components/LiveScores";
+import { DayTabs } from "./DayTabs";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +27,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const today = tzDate();
   const date = addDays(today, day.offset);
   const store = getStore();
-  const user = await currentUser();
   const lang = await getLang();
   const t = dict[lang];
 
-  const [free, vip, vipEnd, last30] = await Promise.all([
+  // Everything at once: the slips no longer wait for the login check.
+  const [free, vip, [user, vipEnd], last30] = await Promise.all([
     store.getSlips(date, "free"),
     store.getSlips(date, "vip"),
-    vipUntil(user),
+    currentUser().then(async (u) => [u, await vipUntil(u)] as const),
     store.listSlips({ tier: "free", from: addDays(today, -30), to: addDays(today, -1) }),
   ]);
 
@@ -53,30 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       {/* Day switcher sits just under the bar, so the bar is the same height on every tab. */}
       <div className="mx-auto max-w-3xl px-3 pt-4 lg:max-w-6xl lg:px-5 lg:pt-6">
-        <nav className="glass-track relative flex rounded-full p-1 lg:w-[400px]" aria-label={t.home.daysAria}>
-          {/* White outlined pill that slides to the chosen day. */}
-          <span
-            aria-hidden
-            className="glass-lens absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
-            style={{ transform: `translateX(${DAYS.findIndex((x) => x.key === day.key) * 100}%)` }}
-          />
-          {DAYS.map((x) => {
-            const on = x.key === day.key;
-            return (
-              <Link
-                key={x.key}
-                href={x.key === "leo" ? "/" : `/?d=${x.key}`}
-                scroll={false}
-                aria-current={on ? "page" : undefined}
-                className={`press relative flex min-h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium transition-colors duration-300 ${
-                  on ? "text-ink font-semibold" : "text-ink-2 hover:text-ink"
-                }`}
-              >
-                {t.home.days[x.key]}
-              </Link>
-            );
-          })}
-        </nav>
+        <DayTabs current={day.key} labels={t.home.days} aria={t.home.daysAria} />
       </div>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-4 px-3 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:px-5 lg:pt-5">

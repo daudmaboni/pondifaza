@@ -252,13 +252,41 @@ body {
 /* A button looks like one and moves when pressed (Glide rule 4). */
 .press {
   transition: transform 160ms var(--ease-out-soft), opacity 160ms, background-color 160ms;
+  /* No 300ms double-tap-zoom wait before the tap registers on phones. */
+  touch-action: manipulation;
 }
 .press:active:not(:disabled) {
   transform: scale(0.96);
+  transition-duration: 60ms; /* press in fast, spring back at the normal speed */
 }
 .press:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/*
+ * Link still loading: a thin bar runs under the tapped button (PendingHint).
+ * Hidden until the tap, and only shown if the wait passes 120ms, so fast
+ * taps stay clean and slow ones never look ignored.
+ */
+.link-pending {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 5px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0.2);
+  pointer-events: none;
+}
+.link-pending.is-pending {
+  animation: link-pending 0.9s 120ms var(--ease-out-soft) infinite alternate both;
+}
+@keyframes link-pending {
+  from { opacity: 0.25; transform: scaleX(0.2); }
+  to { opacity: 0.7; transform: scaleX(1); }
 }
 
 /* Skeleton: show the page's shape while loading (Glide rule 12). */
@@ -344,3 +372,17 @@ body {
 @keyframes mp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mp-rise { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mp-fade-in, .mp-fade-out, .mp-sheet-in, .mp-sheet-out { animation-duration: 1ms; } }
+
+/*
+ * Phones: a big blur behind fixed bars is redrawn on every scroll frame and
+ * makes cheap Android phones answer taps late. Same look, far less work.
+ */
+@media (max-width: 63.99rem) {
+  .glass-forest,
+  .glass-light {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .glass-forest { background-color: rgba(233, 237, 242, 0.92); }
+  .glass-light { background: rgba(255, 255, 255, 0.92); }
+}

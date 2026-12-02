@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PlanId } from "@/lib/config";
 import { useT } from "@/components/LangProvider";
+import { PendingHint } from "@/components/PendingHint";
 
 type Plan = { id: PlanId; name: string; note: string; priceTzs: number; saving?: string; perDay: string };
 
@@ -55,9 +56,11 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
       </fieldset>
       <Link
         href={`/lipa?plan=${plan}`}
+        prefetch
         className="press sticky bottom-24 lg:bottom-6 flex h-[54px] items-center justify-center rounded-full btn-gold text-base font-semibold"
       >
         {t.vip.continue(`TSh ${current.priceTzs.toLocaleString("en-US")}`)}
+        <PendingHint />
       </Link>
     </>
   );
