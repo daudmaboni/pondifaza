@@ -102,7 +102,7 @@ export function CodeForm({ mode, next }: { mode: "signup" | "reset"; next: strin
         </div>
       )}
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.signup.whatsappLabel}</label>
+        <label htmlFor="phone" className="mb-1.5 block text-[13px] font-semibold text-ink-2">{t.common.phoneLabel}</label>
         <div className="relative">
           <input id="phone" name="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
             aria-invalid={Boolean(errs.phone)} aria-describedby="phone-err" className={input} placeholder="0712 345 678" />
