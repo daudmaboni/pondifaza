@@ -204,6 +204,11 @@ export const mockStore: Store = {
     return db().subs.filter((s) => s.userId === userId && s.startsAt <= now && s.endsAt > now)
       .map((s) => s.endsAt).sort().pop() ?? null;
   },
+  async activeVipPhones() {
+    const now = new Date().toISOString();
+    const ids = new Set(db().subs.filter((s) => s.startsAt <= now && s.endsAt > now).map((s) => s.userId));
+    return db().users.filter((u) => ids.has(u.id)).map((u) => u.phone);
+  },
   async createPayment(input) {
     if (db().payments.some((p) => p.reference === input.reference)) throw new Error("DUPLICATE_REFERENCE");
     const p: Payment = { ...input, id: randomUUID(), status: "pending", note: null, createdAt: new Date().toISOString(), decidedAt: null, decidedBy: null };

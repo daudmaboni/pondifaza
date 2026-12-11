@@ -5,6 +5,9 @@ import { AppHeader } from "@/components/AppHeader";
 import { BackIcon } from "@/components/icons";
 import { currentUser } from "@/lib/auth";
 import { SignupForm } from "./SignupForm";
+import { CodeForm } from "./CodeForm";
+import { smsConfigured } from "@/lib/sms";
+import { DEMO_MODE } from "@/lib/config";
 import { getT } from "@/lib/lang";
 import { SUPPORT_WHATSAPP } from "@/lib/config";
 
@@ -18,6 +21,11 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   const mode = sp.mode === "reset" ? "reset" : "signup";
   const next = sp.next?.startsWith("/") ? sp.next : "/";
   if (mode === "signup" && (await currentUser())) redirect(next);
+  // SMS codes when a provider is set (demo mode shows the code on screen); otherwise the no-SMS flow.
+  const useSms = smsConfigured || DEMO_MODE;
+  const waLink = SUPPORT_WHATSAPP
+    ? `https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(t.signup.resetWaMessage)}`
+    : null;
 
   return (
     <>
@@ -29,14 +37,15 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       </AppHeader>
       <main className="mx-auto flex max-w-3xl lg:max-w-xl lg:pt-8 flex-col gap-4 px-3 pt-5">
         <p className="text-sm text-ink-2">
-          {mode === "reset" ? t.signup.introReset : t.signup.intro}
+          {useSms
+            ? (mode === "reset" ? t.signup.introResetSms : t.signup.introSms)
+            : (mode === "reset" ? t.signup.introReset : t.signup.intro)}
         </p>
-        {mode === "reset" ? (
-          SUPPORT_WHATSAPP ? (
-            <a
-              href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(t.signup.resetWaMessage)}`}
-              className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-on-accent"
-            >
+        {useSms ? (
+          <CodeForm mode={mode} next={next} />
+        ) : mode === "reset" ? (
+          waLink ? (
+            <a href={waLink} className="press flex h-[54px] items-center justify-center rounded-full bg-accent font-semibold text-on-accent">
               {t.signup.resetWaButton}
             </a>
           ) : (
@@ -44,6 +53,9 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           )
         ) : (
           <SignupForm next={next} />
+        )}
+        {useSms && mode === "reset" && waLink && (
+          <a href={waLink} className="tap text-center text-[13px] font-semibold text-pitch">{t.signup.resetWaFallback}</a>
         )}
         {mode === "signup" && (
           <p className="text-center text-[13px] text-muted">

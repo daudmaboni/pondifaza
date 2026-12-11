@@ -10,7 +10,8 @@ import { PLANS } from "@/lib/config";
 import { PAY_NETWORKS } from "@/lib/types";
 import { assertHalfLine } from "@/lib/settle";
 import { tzDate } from "@/lib/format";
-import { sendSms } from "@/lib/sms";
+import { sendBulkSms, sendSms } from "@/lib/sms";
+import { smsText } from "@/lib/smsText";
 import { getLang } from "@/lib/lang";
 import { adminDict } from "@/lib/i18n-admin";
 
@@ -43,8 +44,9 @@ const slipInput = z.object({
 });
 
 export type PublishResult = { ok: true } | { ok: false; error: string };
+export type PublishSlipResult = { ok: true; smsSent?: number; smsFailed?: number } | { ok: false; error: string };
 
-export async function publishSlip(json: string): Promise<PublishResult> {
+export async function publishSlip(json: string, notifyVip = false): Promise<PublishSlipResult> {
   const admin = await requireAdmin();
   const e = await errs();
   const parsed = slipInput.safeParse(JSON.parse(json));
@@ -67,6 +69,20 @@ export async function publishSlip(json: string): Promise<PublishResult> {
   const slip = await store.createSlip(input, admin.id);
   await store.audit({ actorId: admin.id, action: "slip.published", entity: "slip", entityId: slip.id, after: input });
   revalidatePath("/");
+
+  // VIP alert: one SMS to every active VIP member. The slip is live even if the SMS fails.
+  if (input.tier === "vip" && notifyVip) {
+    try {
+      const totalOdds = input.picks.reduce((a, p) => a * p.odds, 1);
+      const phones = await store.activeVipPhones();
+      const r = await sendBulkSms(phones, smsText.vipSlip(input.date, input.picks.length, totalOdds));
+      await store.audit({ actorId: admin.id, action: "sms.vip_alert", entity: "slip", entityId: slip.id, after: r });
+      return { ok: true, smsSent: r.sent, smsFailed: r.failed };
+    } catch (e) {
+      console.error("VIP alert SMS failed", e);
+      return { ok: true, smsSent: 0, smsFailed: -1 };
+    }
+  }
   return { ok: true };
 }
 
@@ -78,7 +94,7 @@ export async function confirmPayment(paymentId: string): Promise<PublishResult> 
   const sub = await store.confirmPayment(paymentId, admin.id, PLANS[pay.plan].days);
   await store.audit({ actorId: admin.id, action: "payment.confirmed", entity: "payment", entityId: paymentId, after: { endsAt: sub.endsAt } });
   try {
-    await sendSms(pay.userPhone, `PondiFaza: VIP yako imefunguliwa mpaka ${sub.endsAt.slice(0, 10)}. Karibu!`);
+    await sendSms(pay.userPhone, smsText.vipActive(sub.endsAt));
   } catch (e) {
     console.error("VIP SMS failed", e); // VIP is active even if the SMS fails.
   }
@@ -152,6 +168,14 @@ export async function grantVip(userId: string, days: number): Promise<PublishRes
   const store = getStore();
   const sub = await store.grantVip(userId, admin.id, days);
   await store.audit({ actorId: admin.id, action: "vip.granted", entity: "user", entityId: userId, after: { days, endsAt: sub.endsAt } });
+  const user = await store.getUserById(userId);
+  if (user) {
+    try {
+      await sendSms(user.phone, smsText.vipGranted(sub.endsAt));
+    } catch (e) {
+      console.error("VIP grant SMS failed", e); // VIP is active even if the SMS fails.
+    }
+  }
   return { ok: true };
 }
 

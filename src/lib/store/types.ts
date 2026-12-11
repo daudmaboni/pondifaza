@@ -57,6 +57,8 @@ export interface Store {
 
   // Subscriptions & payments
   vipEndsAt(userId: string): Promise<string | null>;
+  /** Phone numbers of everyone with VIP active right now (for VIP SMS alerts). */
+  activeVipPhones(): Promise<string[]>;
   createPayment(input: Pick_<Payment, "userId" | "plan" | "amountTzs" | "reference" | "network" | "payerPhone">): Promise<Payment>;
   getPaymentByReference(reference: string): Promise<Payment | null>;
   listPayments(status?: PaymentStatus): Promise<(Payment & { userName: string; userPhone: string })[]>;

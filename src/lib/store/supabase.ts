@@ -151,6 +151,18 @@ export const supabaseStore: Store = {
       .order("ends_at", { ascending: false }).limit(1)) as any[];
     return d[0]?.ends_at ?? null;
   },
+  async activeVipPhones() {
+    const now = new Date().toISOString();
+    const subs = must(await sb().from("subscriptions").select("user_id").lte("starts_at", now).gt("ends_at", now)) as any[];
+    const ids = [...new Set(subs.map((s) => s.user_id as string))];
+    if (!ids.length) return [];
+    const phones: string[] = [];
+    for (let i = 0; i < ids.length; i += 200) {
+      const rows = must(await sb().from("users").select("phone").in("id", ids.slice(i, i + 200))) as any[];
+      phones.push(...rows.map((r) => r.phone as string));
+    }
+    return phones;
+  },
   async createPayment(input) {
     const res = await sb().from("payments").insert({
       user_id: input.userId, plan: input.plan, amount_tzs: input.amountTzs, reference: input.reference,

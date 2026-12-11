@@ -18,6 +18,7 @@ const priceFor = (book: Draft["book"], preset: string) =>
 export function SlipBuilder({ dates }: { dates: { value: string; label: string }[] }) {
   const [date, setDate] = useState(dates[0].value);
   const [tier, setTier] = useState<"free" | "vip">("free");
+  const [notifyVip, setNotifyVip] = useState(true);
   const [query, setQuery] = useState("");
   const [fixtures, setFixtures] = useState<Fixture[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -92,8 +93,14 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
           selection: PRESETS.find((x) => x.key === p.preset)!.sel, odds: Math.round(Number(p.odds) * 100) / 100,
         })),
       };
-      const r = await publishSlip(JSON.stringify(payload));
-      if (r.ok) { setPicks([]); setResult({ ok: true, text: a.published }); }
+      const r = await publishSlip(JSON.stringify(payload), tier === "vip" && notifyVip);
+      if (r.ok) {
+        setPicks([]);
+        let text = a.published;
+        if (r.smsFailed && !r.smsSent) text += ` ${a.smsFailed}`;
+        else if (r.smsSent !== undefined) text += ` ${r.smsSent ? a.smsSent(r.smsSent) : a.smsNone}`;
+        setResult({ ok: true, text });
+      }
       else setResult({ ok: false, text: r.error });
     });
   }
@@ -145,6 +152,15 @@ export function SlipBuilder({ dates }: { dates: { value: string; label: string }
               {pending ? a.publishing : a.publish(tier === "vip")}
             </button>
           </div>
+        )}
+        {tier === "vip" && picks.length > 0 && (
+          <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-black/15 px-4 py-3">
+            <input type="checkbox" checked={notifyVip} onChange={(e) => setNotifyVip(e.target.checked)} className="mt-0.5 size-5 accent-gem" />
+            <span>
+              <span className="block text-sm font-semibold">{a.notifyVip}</span>
+              <span className="block text-xs text-vsub">{a.notifyVipHint}</span>
+            </span>
+          </label>
         )}
         {result && <p aria-live="polite" className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${result.ok ? "bg-won-soft text-won" : "bg-lost-soft text-lost"}`}>{result.text}</p>}
         <p className={`mt-3 text-xs ${tier === "vip" ? "text-vsub" : "text-muted"}`}>{a.rules}</p>
